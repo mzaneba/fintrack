@@ -1,565 +1,445 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FinTrack - Pengelolaan Keuangan Pribadi</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="img/logo.png" />
-    <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content="Catat pemasukan, pengeluaran, anggaran, dan tujuan keuanganmu." />
+    <meta name="theme-color" content="#f6f7f9" id="metaTheme" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FinTrack" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>FinTrack</title>
+    <script>
+      // dijalankan sebelum halaman digambar: cegah kedip tema & halaman login
+      (function () {
+        var d = document.documentElement;
+        try {
+          var s = JSON.parse(localStorage.getItem("ft_settings") || "null");
+          var t = (s && s.tema) || "auto";
+          if (t === "auto")
+            t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          d.setAttribute("data-theme", t);
+          document.getElementById("metaTheme").content = t === "dark" ? "#0f1217" : "#f6f7f9";
+          var u = JSON.parse(localStorage.getItem("ft_user") || "null");
+          if (u && u.sub) d.classList.add("ft-authed");
+        } catch (e) {
+          d.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="img/favicon-64.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="preload"
+      href="fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sora:wght@600;700&display=swap"
+      rel="preload"
+      href="fontawesome/webfonts/fa-solid-900.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="stylesheet" href="fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <!-- login -->
-    <div id="loginPage" class="ft-login-page">
-      <div class="ft-login-card">
-        <div
-          class="ft-logo"
-          style="
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-          "
-        >
-          <span
-            class="ft-logo-text"
-            style="font-size: 36px; font-weight: 800; text-align: center"
-          >
-            Fin<span style="color: var(--primary)">Track</span>
-          </span>
+    <!-- ============ LOGIN ============ -->
+    <div id="loginPage" class="ft-login">
+      <main class="ft-login-card">
+        <div class="ft-login-top">
+          <h1 class="ft-login-logo">
+            <img class="ft-logo-light" src="img/logo.png" alt="FinTrack" width="641" height="139" />
+            <img class="ft-logo-dark" src="img/logo-dark.png" alt="FinTrack" width="641" height="139" />
+          </h1>
+          <ul class="ft-login-features">
+            <li><span class="ft-login-ico"><i class="fas fa-bolt"></i></span><span>Catat transaksi dalam detik</span></li>
+            <li><span class="ft-login-ico"><i class="fas fa-wallet"></i></span><span>Pantau anggaran tiap bulan</span></li>
+            <li><span class="ft-login-ico"><i class="fas fa-bullseye"></i></span><span>Kejar tujuan tabunganmu</span></li>
+            <li><span class="ft-login-ico"><i class="fas fa-chart-pie"></i></span><span>Lihat ke mana uangmu pergi</span></li>
+          </ul>
         </div>
-        <p class="ft-login-sub">Kelola keuanganmu dengan mudah dan cerdas</p>
-        <div class="ft-login-features">
-          <div class="ft-login-feature">
-            <i class="fa-solid fa-arrow-right-arrow-left"></i>
-            <span>Catat Transaksi</span>
+
+        <div class="ft-login-bottom">
+          <div
+            id="g_id_onload"
+            data-client_id="113396980708-qsi0k75ruo9jmm40abcrhclt2pbjo2s6.apps.googleusercontent.com"
+            data-callback="handleGoogleLogin"
+            data-auto_prompt="false"
+          ></div>
+          <div
+            class="g_id_signin ft-google-btn"
+            data-type="standard"
+            data-size="large"
+            data-theme="outline"
+            data-text="signin_with"
+            data-shape="pill"
+            data-logo_alignment="left"
+            data-width="300"
+          ></div>
+          <div id="loginError" class="ft-login-error" role="alert" hidden>
+            <i class="fas fa-wifi"></i>
+            <span>Login Google belum termuat. Periksa koneksi, lalu
+              <button type="button" class="ft-link-btn" onclick="location.reload()">muat ulang</button>.</span>
           </div>
-          <div class="ft-login-feature">
-            <i class="fa-solid fa-wallet"></i>
-            <span>Atur Anggaran</span>
-          </div>
-          <div class="ft-login-feature">
-            <i class="fa-solid fa-bullseye"></i>
-            <span>Raih Tujuan</span>
-          </div>
-          <div class="ft-login-feature">
-            <i class="fa-solid fa-chart-bar"></i>
-            <span>Lihat Laporan</span>
-          </div>
+          <p class="ft-login-note">
+            <i class="fas fa-lock"></i><span>Data hanya tersimpan di perangkat ini</span>
+          </p>
         </div>
-        <div
-          id="g_id_onload"
-          data-client_id="113396980708-qsi0k75ruo9jmm40abcrhclt2pbjo2s6.apps.googleusercontent.com"
-          data-callback="handleGoogleLogin"
-          data-auto_prompt="false"
-        ></div>
-        <div
-          class="g_id_signin ft-google-btn"
-          data-type="standard"
-          data-size="large"
-          data-theme="outline"
-          data-text="signin_with"
-          data-shape="rectangular"
-          data-logo_alignment="left"
-          data-width="280"
-        ></div>
-        <p class="ft-login-note">
-          <i class="fa-solid fa-lock"></i>
-          Data tersimpan aman di browser kamu
-        </p>
-      </div>
+      </main>
     </div>
 
-    <!-- setelah login -->
-    <div id="appPage" style="display: none">
-      <!-- sidebar -->
-      <aside class="ft-sidebar" id="sidebar">
-        <div class="ft-sidebar-header">
-          <div class="ft-logo">
-            <span class="ft-logo-text">Fin<span>Track</span></span>
-          </div>
-          <button class="ft-icon-btn d-lg-none" id="sidebarClose">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div class="ft-sidebar-user">
-          <img class="ft-avatar" id="userAvatar" src="" alt="Avatar" />
-          <div class="ft-user-info">
-            <span class="ft-user-name" id="userName">-</span>
-            <span class="ft-user-email" id="userEmail">-</span>
-          </div>
+    <!-- ============ APLIKASI ============ -->
+    <div id="appPage" class="ft-app" hidden>
+      <!-- sidebar (desktop) -->
+      <aside class="ft-sidebar" aria-label="Navigasi">
+        <div class="ft-brand">
+          <img class="ft-logo-light" src="img/logo.png" alt="FinTrack" width="641" height="139" />
+          <img class="ft-logo-dark" src="img/logo-dark.png" alt="FinTrack" width="641" height="139" />
         </div>
         <nav class="ft-nav">
-          <div class="ft-nav-label">Menu Utama</div>
-          <ul>
-            <li>
-              <a class="ft-nav-link active" data-page="dashboard"
-                ><i class="fa-solid fa-house"></i><span>Dashboard</span></a
-              >
-            </li>
-            <li>
-              <a class="ft-nav-link" data-page="transaksi"
-                ><i class="fa-solid fa-arrow-right-arrow-left"></i
-                ><span>Transaksi</span></a
-              >
-            </li>
-            <li>
-              <a class="ft-nav-link" data-page="anggaran"
-                ><i class="fa-solid fa-wallet"></i><span>Anggaran</span></a
-              >
-            </li>
-            <li>
-              <a class="ft-nav-link" data-page="goals"
-                ><i class="fa-solid fa-bullseye"></i
-                ><span>Tujuan Keuangan</span></a
-              >
-            </li>
-            <li>
-              <a class="ft-nav-link" data-page="laporan"
-                ><i class="fa-solid fa-chart-bar"></i><span>Laporan</span></a
-              >
-            </li>
-          </ul>
-          <div class="ft-nav-label">Lainnya</div>
-          <ul>
-            <li>
-              <a class="ft-nav-link" data-page="kategori"
-                ><i class="fa-solid fa-tags"></i><span>Kategori</span></a
-              >
-            </li>
-            <li>
-              <a class="ft-nav-link" data-page="pengaturan"
-                ><i class="fa-solid fa-gear"></i><span>Pengaturan</span></a
-              >
-            </li>
-            <li>
-              <button
-                class="ft-nav-link w-100"
-                id="themeToggle"
-                style="border: none; background: transparent; text-align: left"
-              >
-                <i class="fa-solid fa-moon" id="themeIcon"></i
-                ><span id="themeLabel">Dark Mode</span>
-              </button>
-            </li>
-            <li>
-              <button
-                class="ft-nav-link ft-nav-logout w-100"
-                id="btnLogout"
-                style="border: none; background: transparent; text-align: left"
-              >
-                <i class="fa-solid fa-right-from-bracket"></i
-                ><span>Keluar</span>
-              </button>
-            </li>
-          </ul>
+          <a href="#/dashboard" class="ft-nav-link" data-page="dashboard"><i class="fas fa-home"></i><span>Beranda</span></a>
+          <a href="#/transaksi" class="ft-nav-link" data-page="transaksi"><i class="fas fa-list-ul"></i><span>Transaksi</span></a>
+          <a href="#/anggaran" class="ft-nav-link" data-page="anggaran"><i class="fas fa-wallet"></i><span>Anggaran</span></a>
+          <a href="#/goals" class="ft-nav-link" data-page="goals"><i class="fas fa-bullseye"></i><span>Tujuan</span></a>
+          <a href="#/laporan" class="ft-nav-link" data-page="laporan"><i class="fas fa-chart-pie"></i><span>Laporan</span></a>
+          <div class="ft-nav-sep"></div>
+          <a href="#/kategori" class="ft-nav-link" data-page="kategori"><i class="fas fa-tags"></i><span>Kategori</span></a>
+          <a href="#/pengaturan" class="ft-nav-link" data-page="pengaturan"><i class="fas fa-cog"></i><span>Pengaturan</span></a>
         </nav>
+        <div class="ft-sidebar-user">
+          <img class="ft-avatar" data-user-avatar src="img/avatar.svg" alt="" width="36" height="36" referrerpolicy="no-referrer" />
+          <div class="ft-user-info">
+            <span class="ft-user-name" data-user-name>-</span>
+            <span class="ft-user-email" data-user-email>-</span>
+          </div>
+          <button class="ft-icon-btn" data-action="theme" aria-label="Ganti tema"><i class="fas fa-moon" data-theme-icon></i></button>
+        </div>
       </aside>
 
-      <div class="ft-overlay" id="overlay"></div>
-      <!-- topbar -->
       <div class="ft-main">
         <header class="ft-topbar">
-          <div class="d-flex align-items-center gap-2">
-            <button class="ft-icon-btn d-lg-none" id="sidebarOpen">
-              <i class="fa-solid fa-bars"></i>
-            </button>
-            <span class="ft-page-title" id="pageTitle">Dashboard</span>
+          <div class="ft-topbar-titles">
+            <span class="ft-topbar-logo">
+              <img class="ft-logo-light" src="img/logo.png" alt="FinTrack" width="641" height="139" />
+              <img class="ft-logo-dark" src="img/logo-dark.png" alt="FinTrack" width="641" height="139" />
+            </span>
+            <h1 class="ft-page-title" id="pageTitle">Beranda</h1>
+            <time class="ft-topbar-date" id="todayDate"><span></span></time>
           </div>
-          <div class="d-flex align-items-center gap-3">
-            <span class="ft-topbar-date" id="topbarDate"></span>
-            <span class="ft-currency-badge" id="topbarCurrency">IDR</span>
+          <div class="ft-topbar-actions">
+            <button class="ft-btn ft-btn-primary ft-desk-only" data-action="add-trx">
+              <i class="fas fa-plus"></i> Transaksi
+            </button>
+            <button class="ft-avatar-btn ft-mob-only" data-action="menu" aria-label="Menu akun">
+              <img class="ft-avatar" data-user-avatar src="img/avatar.svg" alt="" width="36" height="36" referrerpolicy="no-referrer" />
+            </button>
           </div>
         </header>
 
-        <main class="ft-content">
-          <!-- dashboard -->
-          <section class="ft-page active" id="page-dashboard">
-            <div class="row g-3 mb-4">
-              <div class="col-6 col-xl-3">
-                <div class="ft-card ft-card-income">
-                  <div class="ft-card-icon">
-                    <i class="fa-solid fa-arrow-down"></i>
-                  </div>
-                  <div>
-                    <div class="ft-card-label">Pemasukan</div>
-                    <div class="ft-card-value" id="dash-income">Rp 0</div>
-                  </div>
+        <main class="ft-content" id="content">
+          <!-- ---------- BERANDA ----------
+               Disusun 3 lapis (pedoman dashboard):
+               1) KPI + pembanding  2) insight & grafik analitis  3) detail operasional -->
+          <section class="ft-page" id="page-dashboard">
+            <!-- filter periode -->
+            <div class="ft-dash-filter">
+              <div class="ft-monthnav" id="dashMonthNav"></div>
+              <span class="ft-dash-compare" id="dashCompare"></span>
+            </div>
+
+            <!-- LAPIS 1: KPI -->
+            <div class="ft-dash-kpi">
+              <div class="ft-hero">
+                <span class="ft-hero-label" id="dashHeroLabel">Saldo bulan ini</span>
+                <div class="ft-hero-value" id="dash-balance">Rp 0</div>
+                <div class="ft-hero-foot">
+                  <span class="ft-delta" id="dash-balance-d"></span>
+                  <span class="ft-hero-today" id="dash-today"></span>
                 </div>
               </div>
-              <div class="col-6 col-xl-3">
-                <div class="ft-card ft-card-expense">
-                  <div class="ft-card-icon">
-                    <i class="fa-solid fa-arrow-up"></i>
-                  </div>
-                  <div>
-                    <div class="ft-card-label">Pengeluaran</div>
-                    <div class="ft-card-value" id="dash-expense">Rp 0</div>
-                  </div>
+              <div class="ft-kpis">
+                <div class="ft-kpi">
+                  <span class="ft-kpi-label"><i class="ft-dot in"></i>Pemasukan</span>
+                  <strong class="ft-kpi-value in" id="kpi-inc">Rp 0</strong>
+                  <span class="ft-delta" id="kpi-inc-d"></span>
                 </div>
-              </div>
-              <div class="col-6 col-xl-3">
-                <div class="ft-card ft-card-balance">
-                  <div class="ft-card-icon">
-                    <i class="fa-solid fa-scale-balanced"></i>
-                  </div>
-                  <div>
-                    <div class="ft-card-label">Saldo Bersih</div>
-                    <div class="ft-card-value" id="dash-balance">Rp 0</div>
-                  </div>
+                <div class="ft-kpi">
+                  <span class="ft-kpi-label"><i class="ft-dot out"></i>Pengeluaran</span>
+                  <strong class="ft-kpi-value out" id="kpi-exp">Rp 0</strong>
+                  <span class="ft-delta" id="kpi-exp-d"></span>
                 </div>
-              </div>
-              <div class="col-6 col-xl-3">
-                <div class="ft-card ft-card-saving">
-                  <div class="ft-card-icon">
-                    <i class="fa-solid fa-piggy-bank"></i>
-                  </div>
-                  <div>
-                    <div class="ft-card-label">Total Tabungan</div>
-                    <div class="ft-card-value" id="dash-saving">Rp 0</div>
-                  </div>
+                <div class="ft-kpi">
+                  <span class="ft-kpi-label">Rata-rata/hari</span>
+                  <strong class="ft-kpi-value" id="kpi-avg">Rp 0</strong>
+                  <span class="ft-delta" id="kpi-avg-d"></span>
+                </div>
+                <div class="ft-kpi">
+                  <span class="ft-kpi-label">Rasio tabungan</span>
+                  <strong class="ft-kpi-value" id="kpi-rate">0%</strong>
+                  <span class="ft-delta" id="kpi-rate-d"></span>
                 </div>
               </div>
             </div>
 
-            <div class="row g-3 mb-4">
-              <div class="col-12 col-lg-8">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Pemasukan vs Pengeluaran</span>
-                    <span class="ft-panel-sub">6 Bulan Terakhir</span>
-                  </div>
-                  <div class="ft-panel-body">
-                    <canvas id="chartBar" height="110"></canvas>
-                  </div>
-                </div>
+            <!-- LAPIS 2: insight & analitis -->
+            <div class="ft-panel ft-dash-insight">
+              <div class="ft-panel-header">
+                <h2 class="ft-panel-title">Insight</h2>
+                <span class="ft-panel-hint">Apa · Kenapa · Saran</span>
               </div>
-              <div class="col-12 col-lg-4">
-                <div class="ft-panel h-100">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Pengeluaran</span>
-                    <span class="ft-panel-sub">Per Kategori</span>
-                  </div>
-                  <div
-                    class="ft-panel-body d-flex flex-column align-items-center"
-                  >
-                    <canvas id="chartDonut" width="180" height="180"></canvas>
-                    <div id="donutLegend" class="ft-chart-legend mt-2"></div>
-                  </div>
-                </div>
-              </div>
+              <div id="dashInsight"></div>
             </div>
 
-            <div class="row g-3">
-              <div class="col-12 col-lg-5">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Status Anggaran</span>
-                    <a class="ft-panel-link" data-page="anggaran"
-                      >Lihat Semua</a
-                    >
+            <div class="ft-dash-grid">
+              <div class="ft-panel ft-dash-cat">
+                <div class="ft-panel-header">
+                  <h2 class="ft-panel-title">Pengeluaran per kategori</h2>
+                  <a href="#/laporan" class="ft-panel-link" data-page="laporan">Laporan <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="ft-panel-body" id="dash-cat"></div>
+              </div>
+
+              <div class="ft-panel ft-dash-chart">
+                <div class="ft-panel-header">
+                  <h2 class="ft-panel-title">Tren 6 bulan</h2>
+                  <div class="ft-legend">
+                    <span><i class="ft-dot in"></i>Pemasukan</span>
+                    <span><i class="ft-dot out"></i>Pengeluaran</span>
                   </div>
-                  <div class="ft-panel-body" id="dash-budget-list">
-                    <div class="ft-empty">
-                      <i class="fa-solid fa-wallet"></i>
-                      <p>Belum ada anggaran</p>
-                    </div>
-                  </div>
+                </div>
+                <div class="ft-panel-body">
+                  <div class="ft-chart-box"><canvas id="chartTrend" role="img" aria-label="Grafik tren pemasukan dan pengeluaran 6 bulan"></canvas></div>
                 </div>
               </div>
-              <div class="col-12 col-lg-7">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Transaksi Terbaru</span>
-                    <a class="ft-panel-link" data-page="transaksi"
-                      >Lihat Semua</a
-                    >
-                  </div>
-                  <div class="p-0" id="dash-recent-list">
-                    <div class="ft-empty">
-                      <i class="fa-solid fa-receipt"></i>
-                      <p>Belum ada transaksi</p>
-                    </div>
-                  </div>
+
+              <!-- LAPIS 3: detail operasional -->
+              <div class="ft-panel ft-dash-recent">
+                <div class="ft-panel-header">
+                  <h2 class="ft-panel-title">Transaksi terakhir</h2>
+                  <a href="#/transaksi" class="ft-panel-link" data-action="dash-all-trx">Semua <i class="fas fa-chevron-right"></i></a>
                 </div>
+                <div id="dash-recent-list"></div>
+              </div>
+
+              <div class="ft-panel ft-dash-budget">
+                <div class="ft-panel-header">
+                  <h2 class="ft-panel-title">Status anggaran</h2>
+                  <a href="#/anggaran" class="ft-panel-link" data-page="anggaran">Kelola <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="ft-panel-body" id="dash-budget-list"></div>
               </div>
             </div>
           </section>
 
-          <!-- transaksi -->
+          <!-- ---------- TRANSAKSI ---------- -->
           <section class="ft-page" id="page-transaksi">
-            <div class="ft-actions mb-4">
-              <div class="ft-filters">
-                <select class="ft-select" id="filterJenis">
-                  <option value="">Semua Jenis</option>
-                  <option value="pemasukan">Pemasukan</option>
-                  <option value="pengeluaran">Pengeluaran</option>
-                </select>
-                <select class="ft-select" id="filterKat"></select>
-                <input type="month" class="ft-input" id="filterBulan" />
-              </div>
-              <div class="d-flex gap-2">
-                <button class="ft-btn ft-btn-outline" id="btnExportCSV">
-                  <i class="fa-solid fa-file-csv"></i> Export
-                </button>
-                <button
-                  class="ft-btn ft-btn-primary"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalTrx"
-                >
-                  <i class="fa-solid fa-plus"></i> Tambah
-                </button>
-              </div>
+            <div class="ft-toolbar">
+              <div class="ft-monthnav" id="trxMonthNav"></div>
+              <button class="ft-icon-btn ft-icon-btn-outline" id="btnExportCSV" aria-label="Export CSV" title="Export CSV">
+                <i class="fas fa-file-download"></i>
+              </button>
             </div>
-            <div class="ft-panel">
-              <div class="ft-table-wrap">
-                <table class="ft-table">
-                  <thead>
-                    <tr>
-                      <th>Tanggal</th>
-                      <th>Deskripsi</th>
-                      <th>Kategori</th>
-                      <th>Jenis</th>
-                      <th class="text-end">Nominal</th>
-                      <th class="text-center">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="trxBody"></tbody>
-                </table>
+            <div class="ft-summary" id="trxSummary"></div>
+            <div class="ft-trx-filters">
+              <div class="ft-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="trxSearch" placeholder="Cari transaksi…" autocomplete="off" enterkeyhint="search" />
               </div>
-              <div id="trxPagination" class="ft-pagination"></div>
+              <select class="ft-chip ft-chip-select" id="filterKat" aria-label="Filter kategori"></select>
             </div>
+            <div class="ft-seg ft-seg-block ft-trx-seg" id="trxFilter" role="group" aria-label="Jenis transaksi">
+              <button type="button" class="active" data-jenis="">Semua</button>
+              <button type="button" data-jenis="pengeluaran">Pengeluaran</button>
+              <button type="button" data-jenis="pemasukan">Pemasukan</button>
+            </div>
+            <div class="ft-trx-meta" id="trxSearchNote"></div>
+            <div id="trxList"></div>
+            <nav class="ft-pager" id="trxPager" aria-label="Halaman transaksi" hidden></nav>
           </section>
 
-          <!-- anggaran -->
+          <!-- ---------- ANGGARAN ---------- -->
           <section class="ft-page" id="page-anggaran">
-            <div class="ft-actions mb-4">
-              <input type="month" class="ft-input" id="filterBulanAnggaran" />
-              <button
-                class="ft-btn ft-btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalAnggaran"
-              >
-                <i class="fa-solid fa-plus"></i> Tambah
-              </button>
+            <div class="ft-toolbar">
+              <div class="ft-monthnav" id="budgetMonthNav"></div>
+              <button class="ft-btn ft-btn-primary" data-action="add-budget"><i class="fas fa-plus"></i> Tambah</button>
             </div>
-            <div class="row g-3" id="anggaranGrid"></div>
+            <div id="budgetSummary"></div>
+            <div class="ft-card-grid" id="anggaranGrid"></div>
           </section>
 
-          <!-- tujuan keuangan -->
+          <!-- ---------- TUJUAN ---------- -->
           <section class="ft-page" id="page-goals">
-            <div class="ft-actions mb-4">
-              <div></div>
-              <button
-                class="ft-btn ft-btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalGoal"
-              >
-                <i class="fa-solid fa-plus"></i> Tambah Tujuan
-              </button>
+            <div class="ft-toolbar">
+              <p class="ft-toolbar-text" id="goalsCount"></p>
+              <button class="ft-btn ft-btn-primary" data-action="add-goal"><i class="fas fa-plus"></i> Tambah</button>
             </div>
-            <div class="row g-3" id="goalsGrid"></div>
+            <div id="goalsSummary"></div>
+            <div class="ft-card-grid" id="goalsGrid"></div>
           </section>
 
-          <!-- laporan -->
+          <!-- ---------- LAPORAN ---------- -->
           <section class="ft-page" id="page-laporan">
-            <div class="ft-actions mb-4">
-              <div class="ft-filters">
-                <input type="month" class="ft-input" id="lapDari" />
-                <span style="color: var(--text-muted); font-size: 13px"
-                  >s/d</span
-                >
-                <input type="month" class="ft-input" id="lapSampai" />
-                <button class="ft-btn ft-btn-outline" id="btnFilterLap">
-                  <i class="fa-solid fa-filter"></i> Tampilkan
-                </button>
-              </div>
-              <button class="ft-btn ft-btn-outline" onclick="window.print()">
-                <i class="fa-solid fa-print"></i> Cetak
-              </button>
+            <div class="ft-chips ft-chips-scroll ft-lap-range" id="lapRange">
+              <button class="ft-chip active" data-range="m1">Bulan ini</button>
+              <button class="ft-chip" data-range="m3">3 bulan</button>
+              <button class="ft-chip" data-range="m6">6 bulan</button>
+              <button class="ft-chip" data-range="y">Tahun ini</button>
+              <button class="ft-chip" data-range="custom">Atur</button>
             </div>
-            <div class="row g-3 mb-4">
-              <div class="col-12 col-md-4">
-                <div class="ft-panel text-center">
-                  <div class="ft-panel-body">
-                    <div class="ft-report-icon income">
-                      <i class="fa-solid fa-arrow-down"></i>
-                    </div>
-                    <div class="ft-report-label">Total Pemasukan</div>
-                    <div class="ft-report-value" id="lap-income">Rp 0</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-md-4">
-                <div class="ft-panel text-center">
-                  <div class="ft-panel-body">
-                    <div class="ft-report-icon expense">
-                      <i class="fa-solid fa-arrow-up"></i>
-                    </div>
-                    <div class="ft-report-label">Total Pengeluaran</div>
-                    <div class="ft-report-value" id="lap-expense">Rp 0</div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-md-4">
-                <div class="ft-panel text-center">
-                  <div class="ft-panel-body">
-                    <div class="ft-report-icon balance">
-                      <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
-                    <div class="ft-report-label">Selisih</div>
-                    <div class="ft-report-value" id="lap-balance">Rp 0</div>
-                  </div>
-                </div>
+            <div class="ft-range-custom" id="lapCustom" hidden>
+              <input type="month" class="ft-input" id="lapDari" aria-label="Dari bulan" />
+              <span>s/d</span>
+              <input type="month" class="ft-input" id="lapSampai" aria-label="Sampai bulan" />
+            </div>
+            <div class="ft-toolbar">
+              <p class="ft-toolbar-text" id="lapRangeLabel"></p>
+              <button class="ft-btn ft-btn-primary" id="btnLapPdf"><i class="fas fa-download"></i> Unduh PDF</button>
+            </div>
+
+            <div class="ft-rep-hero">
+              <span class="ft-rep-label">Selisih</span>
+              <strong class="ft-rep-big" id="lap-balance">Rp 0</strong>
+              <span class="ft-rep-sub" id="lap-rate"></span>
+              <div class="ft-rep-split">
+                <div><span>Pemasukan</span><strong class="in" id="lap-income">Rp 0</strong></div>
+                <div><span>Pengeluaran</span><strong class="out" id="lap-expense">Rp 0</strong></div>
               </div>
             </div>
-            <div class="row g-3">
-              <div class="col-12 col-lg-7">
+
+            <div class="ft-report-grid">
+              <div class="ft-rep-col">
+                <div class="ft-panel">
+                  <div class="ft-panel-header"><h2 class="ft-panel-title">Ringkasan</h2></div>
+                  <div class="ft-panel-body"><dl class="ft-rep-kv" id="lapStats"></dl></div>
+                </div>
                 <div class="ft-panel">
                   <div class="ft-panel-header">
-                    <span class="ft-panel-title">Tren Keuangan</span>
+                    <h2 class="ft-panel-title" id="lapChartTitle">Tren</h2>
                   </div>
                   <div class="ft-panel-body">
-                    <canvas id="chartLine" height="120"></canvas>
+                    <div class="ft-chart-box"><canvas id="chartLine" role="img" aria-label="Grafik tren keuangan"></canvas></div>
                   </div>
                 </div>
               </div>
-              <div class="col-12 col-lg-5">
+              <div class="ft-rep-col">
+                <div class="ft-seg ft-seg-block ft-trx-seg" id="lapJenis">
+                  <button class="active" data-jenis="pengeluaran">Pengeluaran</button>
+                  <button data-jenis="pemasukan">Pemasukan</button>
+                </div>
                 <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Distribusi Pengeluaran</span>
-                  </div>
-                  <div class="ft-panel-body">
-                    <canvas id="chartPie" height="200"></canvas>
-                  </div>
+                  <div class="ft-panel-header"><h2 class="ft-panel-title">Rincian kategori</h2></div>
+                  <div class="ft-panel-body" id="lapBreakdown"></div>
+                </div>
+                <div class="ft-panel">
+                  <div class="ft-panel-header"><h2 class="ft-panel-title" id="lapTopTitle">Pengeluaran terbesar</h2></div>
+                  <div class="ft-panel-body" id="lapTop"></div>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- kategori -->
+          <!-- ---------- KATEGORI ---------- -->
           <section class="ft-page" id="page-kategori">
-            <div class="ft-actions mb-4">
-              <div></div>
-              <button
-                class="ft-btn ft-btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalKategori"
-              >
-                <i class="fa-solid fa-plus"></i> Tambah Kategori
-              </button>
+            <div class="ft-toolbar">
+              <p class="ft-toolbar-text" id="katCount"></p>
+              <button class="ft-btn ft-btn-primary" data-action="add-kat"><i class="fas fa-plus"></i> Tambah</button>
             </div>
-            <div class="row g-3">
-              <div class="col-12 col-md-6">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title"
-                      ><i class="fa-solid fa-arrow-down text-success me-2"></i
-                      >Pemasukan</span
-                    >
-                  </div>
-                  <div class="ft-panel-body" id="katIncomeList"></div>
-                </div>
-              </div>
-              <div class="col-12 col-md-6">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title"
-                      ><i class="fa-solid fa-arrow-up text-danger me-2"></i
-                      >Pengeluaran</span
-                    >
-                  </div>
-                  <div class="ft-panel-body" id="katExpenseList"></div>
-                </div>
-              </div>
+            <div class="ft-seg ft-seg-block ft-trx-seg" id="katTab">
+              <button class="active" data-jenis="pengeluaran">Pengeluaran</button>
+              <button data-jenis="pemasukan">Pemasukan</button>
             </div>
+            <div class="ft-panel" id="katList"></div>
           </section>
 
-          <!-- pengaturan -->
+          <!-- ---------- PENGATURAN ---------- -->
           <section class="ft-page" id="page-pengaturan">
-            <div class="row g-3">
-              <div class="col-12 col-lg-6">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Preferensi</span>
+            <div class="ft-settings">
+              <div class="ft-set-col">
+                <div class="ft-set-card ft-set-account">
+                  <img class="ft-avatar ft-avatar-lg" data-user-avatar src="img/avatar.svg" alt="" width="48" height="48" referrerpolicy="no-referrer" />
+                  <div class="ft-user-info">
+                    <span class="ft-user-name" data-user-name>-</span>
+                    <span class="ft-user-email" data-user-email>-</span>
                   </div>
-                  <div class="ft-panel-body">
-                    <div class="ft-form-group">
-                      <label class="ft-label">Mata Uang</label>
-                      <select class="ft-select w-100" id="settingMataUang">
-                        <option value="IDR">IDR — Rupiah Indonesia</option>
-                        <option value="USD">USD — US Dollar</option>
-                        <option value="MYR">MYR — Ringgit Malaysia</option>
-                        <option value="SGD">SGD — Singapore Dollar</option>
-                      </select>
+                  <button class="ft-btn ft-btn-danger-soft ft-btn-sm" data-action="logout"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                </div>
+
+                <h2 class="ft-set-label">Tampilan</h2>
+                <div class="ft-set-card">
+                  <div class="ft-set-row ft-set-stack">
+                    <span class="ft-setting-title">Tema</span>
+                    <div class="ft-seg ft-seg-block" id="settingTema">
+                      <button data-tema="light"><i class="fas fa-sun"></i> Terang</button>
+                      <button data-tema="dark"><i class="fas fa-moon"></i> Gelap</button>
+                      <button data-tema="auto"><i class="fas fa-adjust"></i> Otomatis</button>
                     </div>
-                    <button
-                      class="ft-btn ft-btn-primary w-100"
-                      id="btnSaveSetting"
-                    >
-                      <i class="fa-solid fa-floppy-disk"></i> Simpan
-                    </button>
+                  </div>
+                  <div class="ft-set-row">
+                    <label class="ft-setting-title" for="settingMataUang">Mata uang</label>
+                    <select class="ft-select ft-set-select" id="settingMataUang">
+                      <option value="IDR">Rupiah (IDR)</option>
+                      <option value="USD">US Dollar (USD)</option>
+                      <option value="MYR">Ringgit (MYR)</option>
+                      <option value="SGD">Dolar Singapura (SGD)</option>
+                    </select>
                   </div>
                 </div>
               </div>
-              <div class="col-12 col-lg-6">
-                <div class="ft-panel">
-                  <div class="ft-panel-header">
-                    <span class="ft-panel-title">Data & Backup</span>
+
+              <div class="ft-set-col">
+                <h2 class="ft-set-label">Data &amp; backup</h2>
+                <div class="ft-set-card">
+                  <p class="ft-backup-info" id="backupInfo"></p>
+                  <p class="ft-set-stats" id="dataStats"></p>
+                  <div class="ft-set-row">
+                    <div>
+                      <div class="ft-setting-title">Backup data</div>
+                      <div class="ft-setting-desc">Simpan semua data sebagai file JSON</div>
+                    </div>
+                    <button class="ft-btn ft-btn-primary ft-btn-sm" id="btnExportData"><i class="fas fa-download"></i> Backup</button>
                   </div>
-                  <div class="ft-panel-body">
-                    <div class="ft-setting-item">
-                      <div>
-                        <div class="ft-setting-title">Export Data</div>
-                        <div class="ft-setting-desc">
-                          Unduh semua data sebagai JSON
-                        </div>
-                      </div>
-                      <button class="ft-btn ft-btn-outline" id="btnExportData">
-                        <i class="fa-solid fa-download"></i> Export
-                      </button>
+                  <div class="ft-set-row">
+                    <div>
+                      <div class="ft-setting-title">Pulihkan data</div>
+                      <div class="ft-setting-desc">Impor dari file backup JSON</div>
                     </div>
-                    <div class="ft-setting-item">
-                      <div>
-                        <div class="ft-setting-title">Import Data</div>
-                        <div class="ft-setting-desc">
-                          Pulihkan dari file JSON
-                        </div>
-                      </div>
-                      <label class="ft-btn ft-btn-outline" for="inputImport"
-                        ><i class="fa-solid fa-upload"></i> Import</label
-                      >
-                      <input
-                        type="file"
-                        id="inputImport"
-                        accept=".json"
-                        style="display: none"
-                      />
+                    <label class="ft-btn ft-btn-outline ft-btn-sm" for="inputImport"><i class="fas fa-upload"></i> Impor</label>
+                    <input type="file" id="inputImport" accept=".json,application/json" hidden />
+                  </div>
+                  <div class="ft-set-row">
+                    <div>
+                      <div class="ft-setting-title ft-set-danger">Hapus semua data</div>
+                      <div class="ft-setting-desc">Transaksi, anggaran, tujuan &amp; kategori</div>
                     </div>
-                    <div class="ft-setting-item">
-                      <div>
-                        <div
-                          class="ft-setting-title"
-                          style="color: var(--danger)"
-                        >
-                          Reset Data
-                        </div>
-                        <div class="ft-setting-desc">
-                          Hapus semua data permanen
-                        </div>
-                      </div>
-                      <button class="ft-btn ft-btn-danger" id="btnResetData">
-                        <i class="fa-solid fa-trash"></i> Reset
-                      </button>
+                    <button class="ft-btn ft-btn-danger-soft ft-btn-sm" id="btnResetData">Hapus</button>
+                  </div>
+                </div>
+
+                <h2 class="ft-set-label">Aplikasi</h2>
+                <div class="ft-set-card">
+                  <div class="ft-set-row" id="installRow" hidden>
+                    <div>
+                      <div class="ft-setting-title">Pasang di layar utama</div>
+                      <div class="ft-setting-desc">Buka seperti aplikasi biasa di HP atau komputer, bisa offline</div>
                     </div>
+                    <button class="ft-btn ft-btn-primary ft-btn-sm" data-action="install">Pasang</button>
+                  </div>
+                  <div class="ft-set-row">
+                    <span class="ft-setting-title">Versi</span>
+                    <span class="ft-set-value" id="appVersion"></span>
                   </div>
                 </div>
               </div>
@@ -567,317 +447,256 @@
           </section>
         </main>
       </div>
+
+      <!-- navigasi bawah (HP) -->
+      <nav class="ft-bottomnav" aria-label="Navigasi utama">
+        <a href="#/dashboard" data-page="dashboard"><i class="fas fa-home"></i><span>Beranda</span></a>
+        <a href="#/transaksi" data-page="transaksi"><i class="fas fa-list-ul"></i><span>Transaksi</span></a>
+        <button class="ft-fab" data-action="add-trx" aria-label="Tambah transaksi"><i class="fas fa-plus"></i></button>
+        <a href="#/anggaran" data-page="anggaran"><i class="fas fa-wallet"></i><span>Anggaran</span></a>
+        <button data-action="menu" data-page-group="goals laporan kategori pengaturan"><i class="fas fa-th-large"></i><span>Lainnya</span></button>
+      </nav>
     </div>
 
-    <!-- notif -->
-    <div id="toastContainer" class="ft-toast-container"></div>
+    <div id="toastContainer" class="ft-toast-container" aria-live="polite"></div>
 
-    <!-- tambah transaksi -->
-    <div class="modal fade" id="modalTrx" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-header">
-            <span class="ft-modal-title" id="modalTrxTitle"
-              >Tambah Transaksi</span
-            >
-            <button class="ft-icon-btn" data-bs-dismiss="modal">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <div class="ft-modal-body">
-            <input type="hidden" id="trxId" />
-            <div class="ft-tab-switch mb-3">
-              <button class="ft-tab active" data-type="pengeluaran">
-                <i class="fa-solid fa-arrow-up"></i> Pengeluaran
-              </button>
-              <button class="ft-tab" data-type="pemasukan">
-                <i class="fa-solid fa-arrow-down"></i> Pemasukan
-              </button>
-            </div>
-            <input type="hidden" id="trxJenis" value="pengeluaran" />
-            <div class="ft-form-group">
-              <label class="ft-label">Nominal *</label>
-              <div class="ft-input-group">
-                <span class="ft-prefix" id="currencyPrefix">Rp</span>
-                <input
-                  type="number"
-                  class="ft-input"
-                  id="trxNominal"
-                  placeholder="0"
-                  min="0"
-                />
-              </div>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Kategori *</label>
-              <select class="ft-select w-100" id="trxKategori"></select>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Tanggal *</label>
-              <input type="date" class="ft-input" id="trxTanggal" />
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Catatan</label>
-              <input
-                type="text"
-                class="ft-input"
-                id="trxCatatan"
-                placeholder="Opsional..."
-              />
+    <!-- ============ SHEET: MENU ============ -->
+    <div class="ft-sheet" id="sheetMenu" role="dialog" aria-modal="true" aria-labelledby="sheetMenuTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <div class="ft-sheet-panel">
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetMenuTitle">Menu</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ft-sheet-body">
+          <div class="ft-account mb-3">
+            <img class="ft-avatar ft-avatar-lg" data-user-avatar src="img/avatar.svg" alt="" width="48" height="48" referrerpolicy="no-referrer" />
+            <div class="ft-user-info">
+              <span class="ft-user-name" data-user-name>-</span>
+              <span class="ft-user-email" data-user-email>-</span>
             </div>
           </div>
-          <div class="ft-modal-footer">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-primary" id="btnSaveTrx">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan
-            </button>
+          <div class="ft-menu-grid">
+            <a href="#/goals" data-page="goals"><i class="fas fa-bullseye"></i><span>Tujuan</span></a>
+            <a href="#/laporan" data-page="laporan"><i class="fas fa-chart-pie"></i><span>Laporan</span></a>
+            <a href="#/kategori" data-page="kategori"><i class="fas fa-tags"></i><span>Kategori</span></a>
+            <a href="#/pengaturan" data-page="pengaturan"><i class="fas fa-cog"></i><span>Pengaturan</span></a>
+          </div>
+          <div class="ft-menu-list">
+            <button data-action="theme"><i class="fas fa-moon" data-theme-icon></i><span data-theme-label>Mode gelap</span></button>
+            <button data-action="install" id="menuInstall" hidden><i class="fas fa-mobile-alt"></i><span>Pasang di layar utama</span></button>
+            <button data-action="logout" class="text-danger"><i class="fas fa-sign-out-alt"></i><span>Keluar</span></button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- tambah anggaran -->
-    <div class="modal fade" id="modalAnggaran" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-header">
-            <span class="ft-modal-title" id="modalAnggaranTitle"
-              >Tambah Anggaran</span
-            >
-            <button class="ft-icon-btn" data-bs-dismiss="modal">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <div class="ft-modal-body">
-            <input type="hidden" id="anggaranId" />
-            <div class="ft-form-group">
-              <label class="ft-label">Kategori *</label>
-              <select class="ft-select w-100" id="anggaranKat"></select>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Batas Anggaran *</label>
-              <div class="ft-input-group">
-                <span class="ft-prefix">Rp</span>
-                <input
-                  type="number"
-                  class="ft-input"
-                  id="anggaranLimit"
-                  placeholder="0"
-                />
-              </div>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Bulan *</label>
-              <input type="month" class="ft-input" id="anggaranBulan" />
-            </div>
-          </div>
-          <div class="ft-modal-footer">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-primary" id="btnSaveAnggaran">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan
-            </button>
-          </div>
+    <!-- ============ SHEET: TRANSAKSI ============ -->
+    <div class="ft-sheet" id="sheetTrx" role="dialog" aria-modal="true" aria-labelledby="sheetTrxTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <form class="ft-sheet-panel" id="formTrx" novalidate>
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetTrxTitle">Tambah Transaksi</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
         </div>
-      </div>
+        <div class="ft-sheet-body">
+          <input type="hidden" id="trxId" />
+          <input type="hidden" id="trxJenis" value="pengeluaran" />
+          <div class="ft-seg ft-seg-block ft-seg-type mb-3" id="trxTypeSeg">
+            <button type="button" class="active" data-type="pengeluaran"><i class="fas fa-arrow-up"></i> Pengeluaran</button>
+            <button type="button" data-type="pemasukan"><i class="fas fa-arrow-down"></i> Pemasukan</button>
+          </div>
+          <div class="ft-amount" id="trxAmountBox">
+            <span class="ft-amount-cur" data-cur-sym>Rp</span>
+            <input type="text" class="ft-amount-input ft-money" id="trxNominal" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Nominal" enterkeyhint="done" />
+          </div>
+          <div class="ft-quick" id="trxQuick"></div>
+
+          <label class="ft-label">Kategori</label>
+          <input type="hidden" id="trxKategori" />
+          <div class="ft-katpick" id="trxKatPick"></div>
+
+          <label class="ft-label" for="trxTanggal">Tanggal</label>
+          <div class="ft-date-row">
+            <button type="button" class="ft-chip" data-day="0">Hari ini</button>
+            <button type="button" class="ft-chip" data-day="-1">Kemarin</button>
+            <input type="date" class="ft-input" id="trxTanggal" />
+          </div>
+
+          <label class="ft-label" for="trxCatatan">Catatan <span class="ft-label-opt">(opsional)</span></label>
+          <input type="text" class="ft-input" id="trxCatatan" maxlength="200" list="trxNoteList" autocomplete="off" enterkeyhint="done" />
+          <datalist id="trxNoteList"></datalist>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-btn-lg ft-btn-reset" data-reset>Reset</button>
+          <button type="submit" class="ft-btn ft-btn-primary ft-btn-lg ft-grow" id="btnSaveTrx">Simpan</button>
+        </div>
+      </form>
     </div>
 
-    <!-- tambah tujuan keuangan -->
-    <div class="modal fade" id="modalGoal" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-header">
-            <span class="ft-modal-title" id="modalGoalTitle"
-              >Tambah Tujuan</span
-            >
-            <button class="ft-icon-btn" data-bs-dismiss="modal">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
+    <!-- ============ SHEET: ANGGARAN ============ -->
+    <div class="ft-sheet" id="sheetBudget" role="dialog" aria-modal="true" aria-labelledby="sheetBudgetTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <form class="ft-sheet-panel" id="formBudget" novalidate>
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetBudgetTitle">Tambah Anggaran</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ft-sheet-body">
+          <input type="hidden" id="anggaranId" />
+          <input type="hidden" id="anggaranKat" />
+          <input type="hidden" id="anggaranBulan" />
+          <label class="ft-label">Bulan</label>
+          <div class="ft-monthnav ft-bf-month" id="budgetFormMonth"></div>
+          <label class="ft-label mt-3">Kategori</label>
+          <div class="ft-bf-kats" id="budgetKatPick"></div>
+          <label class="ft-label mt-3" for="anggaranLimit">Batas per bulan</label>
+          <div class="ft-input-group">
+            <span class="ft-prefix" data-cur-sym>Rp</span>
+            <input type="text" class="ft-input ft-money" id="anggaranLimit" inputmode="numeric" placeholder="0" autocomplete="off" />
           </div>
-          <div class="ft-modal-body">
-            <input type="hidden" id="goalId" />
-            <div class="ft-form-group">
-              <label class="ft-label">Nama Tujuan *</label>
-              <input
-                type="text"
-                class="ft-input"
-                id="goalNama"
-                placeholder="Contoh: Beli Laptop..."
-              />
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Target *</label>
+          <div class="ft-bf-suggest" id="budgetSuggest"></div>
+          <p class="ft-bf-hint" id="budgetHint"></p>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-btn-lg ft-btn-reset" data-reset>Reset</button>
+          <button type="submit" class="ft-btn ft-btn-primary ft-btn-lg ft-grow">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ============ SHEET: TUJUAN ============ -->
+    <div class="ft-sheet" id="sheetGoal" role="dialog" aria-modal="true" aria-labelledby="sheetGoalTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <form class="ft-sheet-panel" id="formGoal" novalidate>
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetGoalTitle">Tambah Tujuan</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ft-sheet-body">
+          <input type="hidden" id="goalId" />
+          <input type="text" class="ft-gf-name" id="goalNama" maxlength="60" placeholder="Nama tujuan, mis. Dana darurat" autocomplete="off" aria-label="Nama tujuan" />
+          <label class="ft-label mt-3" for="goalTarget">Target dana</label>
+          <div class="ft-amount">
+            <span class="ft-amount-cur" data-cur-sym>Rp</span>
+            <input type="text" class="ft-amount-input ft-money" id="goalTarget" inputmode="numeric" placeholder="0" autocomplete="off" />
+          </div>
+          <div class="ft-gf-grid">
+            <div>
+              <label class="ft-label" for="goalTerkumpul">Sudah terkumpul</label>
               <div class="ft-input-group">
-                <span class="ft-prefix">Rp</span>
-                <input
-                  type="number"
-                  class="ft-input"
-                  id="goalTarget"
-                  placeholder="0"
-                />
+                <span class="ft-prefix" data-cur-sym>Rp</span>
+                <input type="text" class="ft-input ft-money" id="goalTerkumpul" inputmode="numeric" placeholder="0" autocomplete="off" />
               </div>
             </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Sudah Terkumpul</label>
-              <div class="ft-input-group">
-                <span class="ft-prefix">Rp</span>
-                <input
-                  type="number"
-                  class="ft-input"
-                  id="goalTerkumpul"
-                  placeholder="0"
-                />
-              </div>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Deadline</label>
+            <div>
+              <label class="ft-label" for="goalDeadline">Tenggat <span class="ft-label-opt">(opsional)</span></label>
               <input type="date" class="ft-input" id="goalDeadline" />
             </div>
           </div>
-          <div class="ft-modal-footer">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-primary" id="btnSaveGoal">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan
-            </button>
+          <div class="ft-gf-plan" id="goalHint"></div>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-btn-lg ft-btn-reset" data-reset>Reset</button>
+          <button type="submit" class="ft-btn ft-btn-primary ft-btn-lg ft-grow">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ============ SHEET: DANA TUJUAN ============ -->
+    <div class="ft-sheet" id="sheetDana" role="dialog" aria-modal="true" aria-labelledby="sheetDanaTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <form class="ft-sheet-panel" id="formDana" novalidate>
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetDanaTitle">Dana Tujuan</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ft-sheet-body">
+          <input type="hidden" id="danaGoalId" />
+          <p class="ft-dana-info" id="danaInfo"></p>
+          <div class="ft-seg ft-seg-block ft-seg-pick mb-3" id="danaMode">
+            <button type="button" class="active" data-mode="1">Tambah dana</button>
+            <button type="button" data-mode="-1">Tarik dana</button>
           </div>
+          <div class="ft-amount">
+            <span class="ft-amount-cur" data-cur-sym>Rp</span>
+            <input type="text" class="ft-amount-input ft-money" id="danaJumlah" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Jumlah" />
+          </div>
+          <div class="ft-quick" id="danaQuick"></div>
+          <p class="ft-bf-hint" id="danaPreview"></p>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-btn-lg ft-btn-reset" data-reset>Reset</button>
+          <button type="submit" class="ft-btn ft-btn-primary ft-btn-lg ft-grow">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ============ SHEET: KATEGORI ============ -->
+    <div class="ft-sheet" id="sheetKat" role="dialog" aria-modal="true" aria-labelledby="sheetKatTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <form class="ft-sheet-panel" id="formKat" novalidate>
+        <div class="ft-sheet-handle"></div>
+        <div class="ft-sheet-header">
+          <h2 class="ft-sheet-title" id="sheetKatTitle">Tambah Kategori</h2>
+          <button type="button" class="ft-icon-btn" data-close aria-label="Tutup"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="ft-sheet-body">
+          <input type="hidden" id="katId" />
+          <input type="hidden" id="katJenis" value="pengeluaran" />
+          <div class="ft-kat-head">
+            <span class="ft-icon-preview" id="katIkonPreview"><i class="fas fa-circle"></i></span>
+            <input type="text" class="ft-gf-name" id="katNama" maxlength="40" placeholder="Nama kategori" autocomplete="off" aria-label="Nama kategori" />
+          </div>
+          <label class="ft-label mt-3">Jenis</label>
+          <div class="ft-seg ft-seg-block ft-seg-pick" id="katJenisSeg">
+            <button type="button" class="active" data-jenis="pengeluaran">Pengeluaran</button>
+            <button type="button" data-jenis="pemasukan">Pemasukan</button>
+          </div>
+          <label class="ft-label mt-3">Warna</label>
+          <div class="ft-swatches" id="katSwatches"></div>
+          <input type="color" id="katWarna" value="#10b981" class="ft-sr" tabindex="-1" aria-hidden="true" />
+          <label class="ft-label mt-3">Ikon</label>
+          <input type="hidden" id="katIkon" />
+          <div class="ft-icon-grid" id="katIkonGrid"></div>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-btn-lg ft-btn-reset" data-reset>Reset</button>
+          <button type="submit" class="ft-btn ft-btn-primary ft-btn-lg ft-grow">Simpan</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ============ SHEET: KONFIRMASI ============ -->
+    <div class="ft-sheet ft-sheet-dialog" id="sheetConfirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+      <div class="ft-sheet-backdrop" data-close></div>
+      <div class="ft-sheet-panel">
+        <div class="ft-sheet-body text-center">
+          <div class="ft-confirm-icon" id="confirmIcon"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2 class="ft-confirm-title" id="confirmTitle">Yakin?</h2>
+          <p class="ft-confirm-msg" id="confirmMsg"></p>
+        </div>
+        <div class="ft-sheet-footer">
+          <button type="button" class="ft-btn ft-btn-ghost ft-grow" data-close>Batal</button>
+          <button type="button" class="ft-btn ft-btn-danger ft-grow" id="btnConfirmOk">Hapus</button>
         </div>
       </div>
     </div>
 
-    <!-- tambah dana pada tujuan keuangan -->
-    <div class="modal fade" id="modalDana" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-header">
-            <span class="ft-modal-title">Tambah Dana</span>
-            <button class="ft-icon-btn" data-bs-dismiss="modal">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <div class="ft-modal-body">
-            <input type="hidden" id="danaGoalId" />
-            <div class="ft-form-group">
-              <label class="ft-label">Jumlah *</label>
-              <div class="ft-input-group">
-                <span class="ft-prefix">Rp</span>
-                <input
-                  type="number"
-                  class="ft-input"
-                  id="danaJumlah"
-                  placeholder="0"
-                />
-              </div>
-            </div>
-          </div>
-          <div class="ft-modal-footer">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-primary" id="btnSaveDana">
-              <i class="fa-solid fa-plus"></i> Tambah
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- tambah kategori -->
-    <div class="modal fade" id="modalKategori" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-header">
-            <span class="ft-modal-title" id="modalKatTitle"
-              >Tambah Kategori</span
-            >
-            <button class="ft-icon-btn" data-bs-dismiss="modal">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <div class="ft-modal-body">
-            <input type="hidden" id="katId" />
-            <div class="ft-form-group">
-              <label class="ft-label">Nama *</label>
-              <input
-                type="text"
-                class="ft-input"
-                id="katNama"
-                placeholder="Nama kategori..."
-              />
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Jenis *</label>
-              <select class="ft-select w-100" id="katJenis">
-                <option value="pengeluaran">Pengeluaran</option>
-                <option value="pemasukan">Pemasukan</option>
-              </select>
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Ikon (Font Awesome class)</label>
-              <input
-                type="text"
-                class="ft-input"
-                id="katIkon"
-                placeholder="contoh: fa-solid fa-tags"
-              />
-            </div>
-            <div class="ft-form-group">
-              <label class="ft-label">Warna</label>
-              <input
-                type="color"
-                class="ft-input"
-                id="katWarna"
-                value="#10b981"
-                style="height: 44px; padding: 4px"
-              />
-            </div>
-          </div>
-          <div class="ft-modal-footer">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-primary" id="btnSaveKat">
-              <i class="fa-solid fa-floppy-disk"></i> Simpan
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- hapus -->
-    <div class="modal fade" id="modalConfirm" tabindex="-1">
-      <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content ft-modal">
-          <div class="ft-modal-body text-center py-4">
-            <div class="ft-confirm-icon">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h6 class="mt-3 mb-1" id="confirmTitle">Yakin ingin menghapus?</h6>
-            <p class="text-muted small mb-0" id="confirmMsg">
-              Data tidak dapat dikembalikan.
-            </p>
-          </div>
-          <div class="ft-modal-footer justify-content-center">
-            <button class="ft-btn ft-btn-ghost" data-bs-dismiss="modal">
-              Batal
-            </button>
-            <button class="ft-btn ft-btn-danger" id="btnConfirmOk">
-              <i class="fa-solid fa-trash"></i> Hapus
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <script src="bootstrap/bootstrap.bundle.min.js"></script>
-    <script src="js/chart.min.js"></script>
-    <script src="js/storage.js"></script>
-    <script src="js/modules.js"></script>
-    <script src="js/app.js"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/modules.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script
+      src="https://accounts.google.com/gsi/client"
+      async
+      defer
+      onerror="window.App ? App.googleFailed() : (window.__gsiFailed = true)"
+      onload="window.App ? App.googleReady() : (window.__gsiReady = true)"
+    ></script>
   </body>
 </html>

@@ -1614,7 +1614,44 @@ const Kategori = {
       .querySelectorAll("button")
       .forEach((b) => b.classList.toggle("active", b.dataset.jenis === j));
   },
-  _setColor(c) {
+  // ---- pemilih warna sendiri (slider; berfungsi di semua HP, tanpa pemilih bawaan browser) ----
+  _hexToHsl(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return [Math.round(h), Math.round(sat * 100), Math.round(l * 100)];
+  },
+  _hslToHex(h, sat, l) {
+    sat /= 100;
+    l /= 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = sat * Math.min(l, 1 - l);
+    const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+    return "#" + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, "0")).join("");
+  },
+  _syncCustom(c) {
+    const [h, sat, l] = this._hexToHsl(c);
+    $("kcH").value = h;
+    $("kcS").value = Math.max(10, sat);
+    $("kcL").value = Math.min(75, Math.max(25, l));
+    $("kcHex").value = c.toUpperCase();
+    this._paintSliders();
+  },
+  _paintSliders() {
+    const h = $("kcH").value, sat = $("kcS").value, l = $("kcL").value;
+    $("kcS").style.setProperty("--kc-track", `linear-gradient(90deg, hsl(${h} 10% ${l}%), hsl(${h} 100% ${l}%))`);
+    $("kcL").style.setProperty("--kc-track", `linear-gradient(90deg, hsl(${h} ${sat}% 25%), hsl(${h} ${sat}% 50%), hsl(${h} ${sat}% 75%))`);
+  },
+
+  _setColor(c, fromCustom = false) {
+    if (!fromCustom) this._syncCustom(c);
     $("katWarna").value = c;
     const preset = this.COLORS.includes(c.toLowerCase());
     $("katSwatches")
@@ -1641,6 +1678,7 @@ const Kategori = {
   },
 
   _fill(k, jenis, warna) {
+    $("katCustom").hidden = true;
     $("katId").value = k?.id || "";
     $("katNama").value = k?.nama || "";
     $("katIkon").value = k ? Storage.normalizeIcon(k.ikon) : "fas fa-tags";
@@ -1728,15 +1766,27 @@ const Kategori = {
     $("katSwatches").addEventListener("click", (e) => {
       const s = e.target.closest(".ft-swatch");
       if (!s) return;
-      if (s.dataset.color) return this._setColor(s.dataset.color);
-      const inp = $("katWarna");
-      try {
-        inp.showPicker();
-      } catch {
-        inp.click();
+      if (s.dataset.color) {
+        $("katCustom").hidden = true;
+        return this._setColor(s.dataset.color);
+      }
+      $("katCustom").hidden = !$("katCustom").hidden;
+    });
+    const fromSliders = () => {
+      this._paintSliders();
+      const hex = this._hslToHex(+$("kcH").value, +$("kcS").value, +$("kcL").value);
+      $("kcHex").value = hex.toUpperCase();
+      this._setColor(hex, true);
+    };
+    ["kcH", "kcS", "kcL"].forEach((i) => $(i).addEventListener("input", fromSliders));
+    $("kcHex").addEventListener("input", () => {
+      let v = $("kcHex").value.trim();
+      if (v && v[0] !== "#") v = "#" + v;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        this._setColor(v.toLowerCase());
+        $("kcHex").value = v.toUpperCase();
       }
     });
-    $("katWarna").addEventListener("input", () => this._setColor($("katWarna").value));
     $("katJenisSeg").addEventListener("click", (e) => {
       const b = e.target.closest("[data-jenis]");
       if (b) this._setJenis(b.dataset.jenis);

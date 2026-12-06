@@ -137,7 +137,7 @@
               <img class="ft-logo-dark" src="img/logo-dark.png" alt="FinTrack" width="641" height="139" />
             </span>
             <h1 class="ft-page-title" id="pageTitle">Beranda</h1>
-            <time class="ft-topbar-date" id="todayDate"><span></span></time>
+            <time class="ft-topbar-date" id="todayDate"></i><span></span></time>
           </div>
           <div class="ft-topbar-actions">
             <button class="ft-btn ft-btn-primary ft-desk-only" data-action="add-trx">
@@ -660,7 +660,13 @@
           </div>
           <label class="ft-label mt-3">Warna</label>
           <div class="ft-swatches" id="katSwatches"></div>
-          <input type="color" id="katWarna" value="#10b981" class="ft-sr" tabindex="-1" aria-hidden="true" />
+          <input type="hidden" id="katWarna" value="#10b981" />
+          <div class="ft-kcustom" id="katCustom" hidden>
+            <div class="ft-kc-row"><span>Warna</span><input type="range" id="kcH" class="ft-kc-range ft-kc-hue" min="0" max="360" step="1" aria-label="Warna" /></div>
+            <div class="ft-kc-row"><span>Pekat</span><input type="range" id="kcS" class="ft-kc-range" min="10" max="100" step="1" aria-label="Kepekatan" /></div>
+            <div class="ft-kc-row"><span>Terang</span><input type="range" id="kcL" class="ft-kc-range" min="25" max="75" step="1" aria-label="Kecerahan" /></div>
+            <div class="ft-kc-row"><span>Kode</span><input type="text" id="kcHex" class="ft-input" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode warna" /></div>
+          </div>
           <label class="ft-label mt-3">Ikon</label>
           <input type="hidden" id="katIkon" />
           <div class="ft-icon-grid" id="katIkonGrid"></div>

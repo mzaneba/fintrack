@@ -18,7 +18,12 @@ function handleGoogleLogin(response) {
     H.toast("Data login tidak terbaca, coba lagi", "error");
     return;
   }
-  const user = { nama: payload.name, email: payload.email, avatar: payload.picture, sub: payload.sub };
+  const user = {
+    nama: payload.name,
+    email: payload.email,
+    avatar: payload.picture,
+    sub: payload.sub,
+  };
   Storage.saveUser(user);
   App.showApp(user);
 }
@@ -43,10 +48,14 @@ const Transaksi = {
 
   fillFilterKat() {
     const fk = $("filterKat");
-    const list = Storage.getKat().filter((k) => !this.jenis || k.jenis === this.jenis);
+    const list = Storage.getKat().filter(
+      (k) => !this.jenis || k.jenis === this.jenis,
+    );
     fk.innerHTML =
       '<option value="">Kategori</option>' +
-      list.map((k) => `<option value="${H.id(k.id)}">${H.esc(k.nama)}</option>`).join("");
+      list
+        .map((k) => `<option value="${H.id(k.id)}">${H.esc(k.nama)}</option>`)
+        .join("");
     if (!list.some((k) => k.id === this.kat)) this.kat = "";
     fk.value = this.kat;
     fk.classList.toggle("active", !!this.kat);
@@ -59,9 +68,13 @@ const Transaksi = {
     if (this.jenis) data = data.filter((t) => t.jenis === this.jenis);
     if (this.kat) data = data.filter((t) => t.kat_id === this.kat);
     if (q) {
-      const names = new Map(Storage.getKat().map((k) => [k.id, k.nama.toLowerCase()]));
+      const names = new Map(
+        Storage.getKat().map((k) => [k.id, k.nama.toLowerCase()]),
+      );
       data = data.filter(
-        (t) => (t.catatan || "").toLowerCase().includes(q) || (names.get(t.kat_id) || "").includes(q),
+        (t) =>
+          (t.catatan || "").toLowerCase().includes(q) ||
+          (names.get(t.kat_id) || "").includes(q),
       );
     }
     return data;
@@ -83,10 +96,10 @@ const Transaksi = {
       <div><span><i class="ft-dot ${isIn ? "in" : "out"}"></i>Total ${isIn ? "pemasukan" : "pengeluaran"}</span><strong class="${isIn ? "ft-amt-in" : "ft-amt-neg"}">${H.fmt(tot)}</strong></div>
       <div><span>Rata-rata per transaksi</span><strong>${H.fmt(data.length ? tot / data.length : 0)}</strong></div>`;
     } else
-    $("trxSummary").innerHTML = `
+      $("trxSummary").innerHTML = `
       <div><span><i class="ft-dot in"></i>Pemasukan</span><strong class="ft-amt-in">${H.fmt(inc)}</strong></div>
       <div><span><i class="ft-dot out"></i>Pengeluaran</span><strong class="ft-amt-neg">${H.fmt(exp)}</strong></div>
-      <div class="ft-summary-foot"><span>Selisih</span><strong class="${net > 0 ? "ft-amt-in" : net < 0 ? "ft-amt-neg" : ""}">${net > 0 ? "+" : ""}${H.fmtSigned(net)}</strong></div>`;
+      <div class="ft-summary-foot"><span>Sisa Saldo</span><strong class="${net > 0 ? "ft-amt-in" : net < 0 ? "ft-amt-neg" : ""}">${net > 0 ? "+" : ""}${H.fmtSigned(net)}</strong></div>`;
 
     // baris info: jumlah transaksi + tombol reset bila ada filter aktif
     const filtered = searching || this.jenis || this.kat;
@@ -96,7 +109,9 @@ const Transaksi = {
           ? `${(this.page - 1) * this.perPage + 1}–${Math.min(this.page * this.perPage, data.length)} dari ${data.length} transaksi`
           : `${data.length} transaksi`
       }${searching ? " · semua bulan" : ""}</span>` +
-      (filtered ? `<button type="button" id="trxReset"><i class="fas fa-times"></i>Reset filter</button>` : "");
+      (filtered
+        ? `<button type="button" id="trxReset"><i class="fas fa-times"></i>Reset filter</button>`
+        : "");
     $("trxMonthNav").classList.toggle("is-off", searching);
 
     const box = $("trxList");
@@ -110,7 +125,9 @@ const Transaksi = {
             ? "Belum ada transaksi. Ketuk + untuk mencatat yang pertama."
             : `Belum ada transaksi di ${H.month(this.month)}`,
         true,
-        searching ? "" : `<button class="ft-btn ft-btn-primary" data-action="add-trx"><i class="fas fa-plus"></i> Tambah transaksi</button>`,
+        searching
+          ? ""
+          : `<button class="ft-btn ft-btn-primary" data-action="add-trx"><i class="fas fa-plus"></i> Tambah transaksi</button>`,
       );
       $("trxPager").hidden = true;
       return;
@@ -124,11 +141,17 @@ const Transaksi = {
 
     // total per hari dihitung dari semua data (bukan hanya halaman ini)
     const dayNet = {};
-    for (const t of data) dayNet[t.tanggal] = (dayNet[t.tanggal] || 0) + (t.jenis === "pemasukan" ? 1 : -1) * Number(t.nominal);
+    for (const t of data)
+      dayNet[t.tanggal] =
+        (dayNet[t.tanggal] || 0) +
+        (t.jenis === "pemasukan" ? 1 : -1) * Number(t.nominal);
     const groups = [];
     let cur = null;
     for (const t of slice) {
-      if (!cur || cur.date !== t.tanggal) groups.push((cur = { date: t.tanggal, items: [], net: dayNet[t.tanggal] }));
+      if (!cur || cur.date !== t.tanggal)
+        groups.push(
+          (cur = { date: t.tanggal, items: [], net: dayNet[t.tanggal] }),
+        );
       cur.items.push(t);
     }
     box.innerHTML = groups
@@ -148,10 +171,13 @@ const Transaksi = {
     if (pages <= 1) return (el.innerHTML = "");
     const p = this.page;
     // nomor halaman ringkas: 1 … 4 5 6 … 12
-    const nums = [...new Set([1, p - 1, p, p + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const nums = [...new Set([1, p - 1, p, p + 1, pages])]
+      .filter((n) => n >= 1 && n <= pages)
+      .sort((a, b) => a - b);
     let html = `<button type="button" class="ft-pager-btn" data-pg="${p - 1}" ${p === 1 ? "disabled" : ""} aria-label="Sebelumnya"><i class="fas fa-chevron-left"></i></button>`;
     nums.forEach((n, i) => {
-      if (i && n - nums[i - 1] > 1) html += `<span class="ft-pager-gap">…</span>`;
+      if (i && n - nums[i - 1] > 1)
+        html += `<span class="ft-pager-gap">…</span>`;
       html += `<button type="button" class="ft-pager-btn${n === p ? " active" : ""}" data-pg="${n}" ${n === p ? 'aria-current="page"' : ""}>${n}</button>`;
     });
     html += `<button type="button" class="ft-pager-btn" data-pg="${p + 1}" ${p === pages ? "disabled" : ""} aria-label="Berikutnya"><i class="fas fa-chevron-right"></i></button>`;
@@ -162,7 +188,8 @@ const Transaksi = {
     this.page = n;
     this.render();
     // kembali ke awal daftar agar halaman baru langsung terlihat
-    const top = $("trxSearchNote").getBoundingClientRect().top + window.scrollY - 80;
+    const top =
+      $("trxSearchNote").getBoundingClientRect().top + window.scrollY - 80;
     if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
   },
 
@@ -184,12 +211,15 @@ const Transaksi = {
     $("trxTypeSeg")
       .querySelectorAll("button")
       .forEach((b) => b.classList.toggle("active", b.dataset.type === jenis));
-    $("trxAmountBox").className = `ft-amount ${jenis === "pemasukan" ? "is-income" : "is-expense"}`;
+    $("trxAmountBox").className =
+      `ft-amount ${jenis === "pemasukan" ? "is-income" : "is-expense"}`;
     const list = Storage.getKat().filter((k) => k.jenis === jenis);
     let sel = keepKat && list.some((k) => k.id === keepKat) ? keepKat : null;
     if (!sel) {
       // default: kategori yang terakhir dipakai untuk jenis ini
-      const last = Storage.getTrx().find((t) => t.jenis === jenis && list.some((k) => k.id === t.kat_id));
+      const last = Storage.getTrx().find(
+        (t) => t.jenis === jenis && list.some((k) => k.id === t.kat_id),
+      );
       sel = last?.kat_id || list[0]?.id || "";
     }
     this._setKat(sel);
@@ -207,14 +237,21 @@ const Transaksi = {
       y = H.addDays(-1);
     $("sheetTrx")
       .querySelectorAll("[data-day]")
-      .forEach((b) => b.classList.toggle("active", (b.dataset.day === "0" && d === t) || (b.dataset.day === "-1" && d === y)));
+      .forEach((b) =>
+        b.classList.toggle(
+          "active",
+          (b.dataset.day === "0" && d === t) ||
+            (b.dataset.day === "-1" && d === y),
+        ),
+      );
   },
   _fillNotes() {
     // saran catatan dari transaksi terakhir (+ kategori yang biasa dipakai)
     this._noteMap.clear();
     for (const t of Storage.getTrx()) {
       const c = (t.catatan || "").trim();
-      if (c && !this._noteMap.has(c.toLowerCase())) this._noteMap.set(c.toLowerCase(), t);
+      if (c && !this._noteMap.has(c.toLowerCase()))
+        this._noteMap.set(c.toLowerCase(), t);
       if (this._noteMap.size >= 40) break;
     }
     $("trxNoteList").innerHTML = [...this._noteMap.values()]
@@ -277,8 +314,13 @@ const Transaksi = {
     const m = tanggal.slice(0, 7);
     if (this.nav && m !== this.month && !this.q) this.nav.set(m, true);
     App.refresh();
-    H.toast(id ? "Transaksi diperbarui" : `${jenis === "pemasukan" ? "Pemasukan" : "Pengeluaran"} ${H.fmt(nominal)} tersimpan`);
-    if (jenis === "pengeluaran") setTimeout(() => Budget.checkAlert(kat_id, m), 400);
+    H.toast(
+      id
+        ? "Transaksi diperbarui"
+        : `${jenis === "pemasukan" ? "Pemasukan" : "Pengeluaran"} ${H.fmt(nominal)} tersimpan`,
+    );
+    if (jenis === "pengeluaran")
+      setTimeout(() => Budget.checkAlert(kat_id, m), 400);
   },
 
   del(id) {
@@ -300,10 +342,17 @@ const Transaksi = {
 
   exportCSV() {
     const data = this.filtered.length ? this.filtered : H.sortedTrx();
-    if (!data.length) return H.toast("Tidak ada data untuk diekspor", "warning");
+    if (!data.length)
+      return H.toast("Tidak ada data untuk diekspor", "warning");
     const rows = [
       ["Tanggal", "Jenis", "Kategori", "Nominal", "Catatan"],
-      ...data.map((t) => [t.tanggal, t.jenis, H.katName(t.kat_id), t.nominal, t.catatan || ""]),
+      ...data.map((t) => [
+        t.tanggal,
+        t.jenis,
+        H.katName(t.kat_id),
+        t.nominal,
+        t.catatan || "",
+      ]),
     ];
     const cell = (v) => {
       let s = String(v ?? "");
@@ -311,10 +360,14 @@ const Transaksi = {
       return `"${s.replace(/"/g, '""')}"`;
     };
     const csv = "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
-    const name = this.q ? `fintrack-pencarian.csv` : `fintrack-${this.month}.csv`;
-    App.saveFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), name, "Transaksi FinTrack").then(
-      (ok) => ok && H.toast(`${data.length} transaksi diekspor`),
-    );
+    const name = this.q
+      ? `fintrack-pencarian.csv`
+      : `fintrack-${this.month}.csv`;
+    App.saveFile(
+      new Blob([csv], { type: "text/csv;charset=utf-8" }),
+      name,
+      "Transaksi FinTrack",
+    ).then((ok) => ok && H.toast(`${data.length} transaksi diekspor`));
   },
 
   // dipanggil dari Beranda (drill-down)
@@ -388,10 +441,13 @@ const Transaksi = {
       const b = e.target.closest("[data-day]");
       if (b) this.setDate(H.addDays(Number(b.dataset.day)));
     });
-    $("trxTanggal").addEventListener("change", (e) => this.setDate(e.target.value));
+    $("trxTanggal").addEventListener("change", (e) =>
+      this.setDate(e.target.value),
+    );
     $("trxCatatan").addEventListener("input", (e) => {
       const hit = this._noteMap.get(e.target.value.trim().toLowerCase());
-      if (hit && !this._katTouched && hit.jenis === $("trxJenis").value) this._setKat(hit.kat_id);
+      if (hit && !this._katTouched && hit.jenis === $("trxJenis").value)
+        this._setKat(hit.kat_id);
     });
     $("formTrx").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -428,9 +484,17 @@ const Dashboard = {
     const exp = H.sum(list.filter((t) => t.jenis === "pengeluaran"));
     const byKat = {};
     list.forEach((t) => {
-      if (t.jenis === "pengeluaran") byKat[t.kat_id] = (byKat[t.kat_id] || 0) + Number(t.nominal);
+      if (t.jenis === "pengeluaran")
+        byKat[t.kat_id] = (byKat[t.kat_id] || 0) + Number(t.nominal);
     });
-    return { list, inc, exp, bal: inc - exp, byKat, rate: inc > 0 ? ((inc - exp) / inc) * 100 : null };
+    return {
+      list,
+      inc,
+      exp,
+      bal: inc - exp,
+      byKat,
+      rate: inc > 0 ? ((inc - exp) / inc) * 100 : null,
+    };
   },
 
   // periode aktif + periode pembanding yang adil:
@@ -441,7 +505,10 @@ const Dashboard = {
     const prev = H.monthAdd(m, -1);
     const dim = H.daysInMonth(m);
     const day = isNow ? new Date().getDate() : dim;
-    const pDay = Math.min(day, H.daysInMonth(prev));
+    // bulan lampau: bandingkan dengan bulan lalu PENUH (jangan terpotong di tanggal 30 saat bulan lalu punya 31 hari)
+    const pDay = isNow
+      ? Math.min(day, H.daysInMonth(prev))
+      : H.daysInMonth(prev);
     const pad = (n) => String(n).padStart(2, "0");
     return {
       m,
@@ -472,7 +539,11 @@ const Dashboard = {
     const up = d > 0;
     const good = up === goodUp;
     const txt =
-      unit === "%" ? `${Math.round(Math.abs(d))}%` : unit === "rp" ? H.fmtShort(Math.abs(d)) : `${Math.abs(d).toFixed(0)} poin`;
+      unit === "%"
+        ? `${Math.round(Math.abs(d))}%`
+        : unit === "rp"
+          ? H.fmtShort(Math.abs(d))
+          : `${Math.abs(d).toFixed(0)} poin`;
     el.className = `ft-delta ${good ? "good" : "bad"}`;
     el.setAttribute("aria-label", `${up ? "Naik" : "Turun"} ${txt}`);
     el.innerHTML = `<i class="fas fa-arrow-${up ? "up" : "down"}" aria-hidden="true"></i> ${txt}`;
@@ -480,13 +551,16 @@ const Dashboard = {
 
   // rata-rata pengeluaran per hari pada 3 bulan penuh sebelum bulan m
   baseline(m, trx) {
-    const from = H.monthAdd(m, -3), to = H.monthAdd(m, -1);
-    let total = 0, days = 0;
+    const from = H.monthAdd(m, -3),
+      to = H.monthAdd(m, -1);
+    let total = 0,
+      days = 0;
     for (let i = -3; i <= -1; i++) days += H.daysInMonth(H.monthAdd(m, i));
     let any = false;
     for (const t of trx) {
       const tm = t.tanggal.slice(0, 7);
-      if (t.jenis === "pengeluaran" && tm >= from && tm <= to) (total += Number(t.nominal)), (any = true);
+      if (t.jenis === "pengeluaran" && tm >= from && tm <= to)
+        ((total += Number(t.nominal)), (any = true));
     }
     return any ? total / days : null;
   },
@@ -500,16 +574,27 @@ const Dashboard = {
     const trx = Storage.getTrx();
     const cur = this.stats(...P.cur, trx);
     const prev = this.stats(...P.prev, trx);
-    const full = P.isNow ? cur : this.stats(`${P.m}-01`, `${P.m}-${P.dim}`, trx);
+    const full = P.isNow
+      ? cur
+      : this.stats(`${P.m}-01`, `${P.m}-${P.dim}`, trx);
 
     $("dashCompare").textContent = P.label;
-    $("dashHeroLabel").textContent = P.isNow ? "Saldo bulan ini" : `Saldo ${H.month(P.m)}`;
+    $("dashHeroLabel").textContent = P.isNow
+      ? "Saldo bulan ini"
+      : `Saldo ${H.month(P.m)}`;
 
     // LAPIS 1 — KPI
     $("dash-balance").textContent = H.fmtSigned(cur.bal);
-    this.delta($("dash-balance-d"), cur.bal, prev.inc || prev.exp ? prev.bal : null, { unit: "rp" });
+    this.delta(
+      $("dash-balance-d"),
+      cur.bal,
+      prev.inc || prev.exp ? prev.bal : null,
+      { unit: "rp" },
+    );
     const today = H.today();
-    const todayExp = H.sum(cur.list.filter((t) => t.jenis === "pengeluaran" && t.tanggal === today));
+    const todayExp = H.sum(
+      cur.list.filter((t) => t.jenis === "pengeluaran" && t.tanggal === today),
+    );
     $("dash-today").textContent = !P.isNow
       ? ""
       : todayExp
@@ -520,17 +605,26 @@ const Dashboard = {
     $("kpi-inc").textContent = fit(cur.inc);
     $("kpi-exp").textContent = fit(cur.exp);
     $("kpi-avg").textContent = fit(cur.exp / P.days);
-    $("kpi-rate").textContent = cur.rate === null ? "–" : `${Math.round(cur.rate)}%`;
+    $("kpi-rate").textContent =
+      cur.rate === null ? "–" : `${Math.round(cur.rate)}%`;
     this.delta($("kpi-inc-d"), cur.inc, prev.inc, { goodUp: true });
     this.delta($("kpi-exp-d"), cur.exp, prev.exp, { goodUp: false });
     // rata-rata harian dibanding kebiasaan 3 bulan sebelumnya (bukan duplikat KPI pengeluaran)
     const base = this.baseline(P.m, trx);
     const avgEl = $("kpi-avg-d");
     this.delta(avgEl, cur.exp / P.days, base, { goodUp: false });
-    if (base) avgEl.insertAdjacentHTML("beforeend", " <small>vs 3 bulan</small>");
-    avgEl.title = base ? `Dibanding rata-rata ${H.fmt(base)}/hari selama 3 bulan sebelumnya` : "";
-    if (cur.rate === null || prev.rate === null) this.delta($("kpi-rate-d"), 0, null);
-    else this.delta($("kpi-rate-d"), cur.rate, prev.rate, { goodUp: true, unit: "pt" });
+    if (base)
+      avgEl.insertAdjacentHTML("beforeend", " <small>vs 3 bulan</small>");
+    avgEl.title = base
+      ? `Dibanding rata-rata ${H.fmt(base)}/hari selama 3 bulan sebelumnya`
+      : "";
+    if (cur.rate === null || prev.rate === null)
+      this.delta($("kpi-rate-d"), 0, null);
+    else
+      this.delta($("kpi-rate-d"), cur.rate, prev.rate, {
+        goodUp: true,
+        unit: "pt",
+      });
 
     // LAPIS 2 — insight & analitis
     this._renderInsight(P, cur, prev, full, trx);
@@ -549,7 +643,8 @@ const Dashboard = {
 
     if (!full.list.length) {
       out.push({
-        lv: "info", ico: "receipt",
+        lv: "info",
+        ico: "receipt",
         apa: `Belum ada transaksi di ${H.month(P.m)}`,
         saran: "Catat pemasukan & pengeluaran agar insight bisa dihitung.",
         btn: ["Catat transaksi", "add-trx"],
@@ -559,7 +654,8 @@ const Dashboard = {
 
     // 1) anggaran terlampaui / hampir habis
     const budgets = Storage.getBudget().filter((b) => b.bulan === P.m);
-    const over = [], near = [];
+    const over = [],
+      near = [];
     budgets.forEach((b) => {
       const used = H.spent(b.kat_id, P.m, trx);
       const p = (used / b.limit) * 100;
@@ -571,10 +667,17 @@ const Dashboard = {
     if (over.length) {
       const w = over[0];
       out.push({
-        lv: "bad", ico: "exclamation-circle", score: 100,
-        apa: over.length > 1 ? `${over.length} anggaran terlampaui` : `Anggaran ${nama(w.b.kat_id)} terlampaui`,
+        lv: "bad",
+        ico: "exclamation-circle",
+        score: 100,
+        apa:
+          over.length > 1
+            ? `${over.length} anggaran terlampaui`
+            : `Anggaran ${nama(w.b.kat_id)} terlampaui`,
         kenapa: `${nama(w.b.kat_id)} sudah ${Math.round(w.p)}% dari batas (lebih ${H.fmt(w.used - w.b.limit)}).`,
-        saran: P.isNow ? `Tahan pengeluaran ${nama(w.b.kat_id)} sampai akhir bulan, atau sesuaikan batasnya.` : `Naikkan batas ${nama(w.b.kat_id)} bulan depan agar lebih realistis.`,
+        saran: P.isNow
+          ? `Tahan pengeluaran ${nama(w.b.kat_id)} sampai akhir bulan, atau sesuaikan batasnya.`
+          : `Naikkan batas ${nama(w.b.kat_id)} bulan depan agar lebih realistis.`,
         btn: ["Lihat transaksinya", "drill", w.b.kat_id],
       });
     } else if (near.length && P.isNow) {
@@ -582,7 +685,9 @@ const Dashboard = {
       const sisa = w.b.limit - w.used;
       const left = P.dim - P.days + 1;
       out.push({
-        lv: "warn", ico: "hourglass-half", score: 80,
+        lv: "warn",
+        ico: "hourglass-half",
+        score: 80,
         apa: `Anggaran ${nama(w.b.kat_id)} hampir habis`,
         kenapa: `Sudah terpakai ${Math.round(w.p)}%, sisa ${H.fmt(sisa)} untuk ${left} hari.`,
         saran: `Batasi ${nama(w.b.kat_id)} maksimal ${this.perDay(sisa / left)}/hari.`,
@@ -598,7 +703,9 @@ const Dashboard = {
         .sort((x, y) => y.p - x.p)[0];
       if (fast)
         out.push({
-          lv: "warn", ico: "tachometer-alt", score: 60,
+          lv: "warn",
+          ico: "tachometer-alt",
+          score: 60,
           apa: `Anggaran ${nama(fast.b.kat_id)} terpakai terlalu cepat`,
           kenapa: `Sudah ${Math.round(fast.p)}% padahal bulan baru berjalan ${Math.round(timePct)}%.`,
           saran: `Jaga ${nama(fast.b.kat_id)} maksimal ${this.perDay((fast.b.limit * (1 - fast.p / 100)) / (P.dim - P.days + 1))}/hari agar cukup.`,
@@ -610,28 +717,44 @@ const Dashboard = {
     if (prev.exp > 0 && cur.exp > 0 && (!P.isNow || P.days >= 7)) {
       const d = ((cur.exp - prev.exp) / prev.exp) * 100;
       if (Math.abs(d) >= 10) {
-        const ids = new Set([...Object.keys(cur.byKat), ...Object.keys(prev.byKat)]);
+        const ids = new Set([
+          ...Object.keys(cur.byKat),
+          ...Object.keys(prev.byKat),
+        ]);
         let top = null;
         ids.forEach((id) => {
           const diff = (cur.byKat[id] || 0) - (prev.byKat[id] || 0);
-          if (!top || (d > 0 ? diff > top.diff : diff < top.diff)) top = { id, diff };
+          if (!top || (d > 0 ? diff > top.diff : diff < top.diff))
+            top = { id, diff };
         });
         const hasBudget = budgets.some((b) => b.kat_id === top.id);
         out.push(
           d > 0
             ? {
-                lv: "bad", ico: "arrow-trend-up", fa: "fa-chart-line", score: 70,
+                lv: "bad",
+                ico: "arrow-trend-up",
+                fa: "fa-chart-line",
+                score: 70,
                 apa: `Pengeluaran naik ${Math.round(d)}%`,
                 kenapa: `Kenaikan terbesar dari ${nama(top.id)} (+${H.fmt(top.diff)}) dibanding periode yang sama bulan lalu.`,
-                saran: hasBudget ? `Kurangi ${nama(top.id)} di sisa bulan ini.` : `Buat anggaran untuk ${nama(top.id)} agar lebih terkendali.`,
-                btn: hasBudget ? ["Lihat transaksinya", "drill", top.id] : ["Buat anggaran", "add-budget"],
+                saran: hasBudget
+                  ? `Kurangi ${nama(top.id)} di sisa bulan ini.`
+                  : `Buat anggaran untuk ${nama(top.id)} agar lebih terkendali.`,
+                btn: hasBudget
+                  ? ["Lihat transaksinya", "drill", top.id]
+                  : ["Buat anggaran", "add-budget"],
               }
             : {
-                lv: "good", ico: "thumbs-up", score: 40,
+                lv: "good",
+                ico: "thumbs-up",
+                score: 40,
                 apa: `Pengeluaran turun ${Math.round(-d)}%`,
                 kenapa: `Penghematan terbesar di ${nama(top.id)} (${H.fmtSigned(top.diff)}).`,
-                saran: "Pertahankan, dan sisihkan selisihnya ke tujuan tabungan.",
-                btn: Storage.getGoals().length ? ["Tambah ke tujuan", "go", "goals"] : null,
+                saran:
+                  "Pertahankan, dan sisihkan selisihnya ke tujuan tabungan.",
+                btn: Storage.getGoals().length
+                  ? ["Tambah ke tujuan", "go", "goals"]
+                  : null,
               },
         );
       }
@@ -644,19 +767,31 @@ const Dashboard = {
       if (full.inc > 0 && proj > full.inc) {
         const allow = (full.inc - cur.exp) / Math.max(left, 1);
         out.push({
-          lv: "bad", ico: "chart-line", score: 90,
+          lv: "bad",
+          ico: "chart-line",
+          score: 90,
           apa: "Proyeksi pengeluaran melebihi pemasukan",
           kenapa: `Dengan laju ${H.fmt(cur.exp / P.days)}/hari, total akhir bulan ± ${H.fmt(proj)} dari pemasukan ${H.fmt(full.inc)}.`,
-          saran: allow > 0 ? `Usahakan pengeluaran maksimal ${this.perDay(allow)}/hari sampai akhir bulan.` : "Pengeluaran sudah melebihi pemasukan — tunda belanja yang tidak mendesak.",
+          saran:
+            allow > 0
+              ? `Usahakan pengeluaran maksimal ${this.perDay(allow)}/hari sampai akhir bulan.`
+              : "Pengeluaran sudah melebihi pemasukan — tunda belanja yang tidak mendesak.",
           btn: null,
         });
       }
     }
 
     // 4) rasio tabungan sehat
-    if (full.inc > 0 && full.rate !== null && full.rate >= 20 && !out.some((x) => x.lv === "bad")) {
+    if (
+      full.inc > 0 &&
+      full.rate !== null &&
+      full.rate >= 20 &&
+      !out.some((x) => x.lv === "bad")
+    ) {
       out.push({
-        lv: "good", ico: "piggy-bank", score: 30,
+        lv: "good",
+        ico: "piggy-bank",
+        score: 30,
         apa: `Rasio tabungan ${Math.round(full.rate)}%`,
         kenapa: `Kamu menyisihkan ${H.fmt(full.bal)} dari pemasukan ${H.fmt(full.inc)}.`,
         saran: "Pindahkan sebagian ke tujuan tabungan supaya tidak terpakai.",
@@ -670,19 +805,27 @@ const Dashboard = {
     const snooze = Number(sessionStorage.getItem("ft_tip_snooze")) || 0;
     if (trx.length >= 15 && days >= 30 && Date.now() - snooze > 864e5) {
       out.push({
-        lv: "info", ico: "shield-alt", score: 20,
-        apa: last ? `Backup terakhir ${days} hari lalu` : "Data belum pernah di-backup",
+        lv: "info",
+        ico: "shield-alt",
+        score: 20,
+        apa: last
+          ? `Backup terakhir ${days} hari lalu`
+          : "Data belum pernah di-backup",
         kenapa: "Data hanya tersimpan di browser perangkat ini.",
-        saran: "Simpan salinan agar data tetap aman jika perangkat hilang, rusak, atau data browser terhapus.",
+        saran:
+          "Simpan salinan agar data tetap aman jika perangkat hilang, rusak, atau data browser terhapus.",
         btn: ["Backup sekarang", "backup"],
       });
     }
 
     if (!out.length)
       out.push({
-        lv: "good", ico: "check-circle", score: 0,
+        lv: "good",
+        ico: "check-circle",
+        score: 0,
         apa: "Keuangan bulan ini stabil",
-        kenapa: "Tidak ada lonjakan pengeluaran maupun anggaran yang terlampaui.",
+        kenapa:
+          "Tidak ada lonjakan pengeluaran maupun anggaran yang terlampaui.",
         saran: "Terus catat transaksi harian agar pantauan tetap akurat.",
       });
     return out.sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
@@ -713,7 +856,10 @@ const Dashboard = {
     const el = $("dash-cat");
     const rows = Object.entries(cur.byKat).sort((a, b) => b[1] - a[1]);
     if (!rows.length) {
-      el.innerHTML = H.empty("chart-bar", "Belum ada pengeluaran di periode ini");
+      el.innerHTML = H.empty(
+        "chart-bar",
+        "Belum ada pengeluaran di periode ini",
+      );
       return;
     }
     const max = rows[0][1];
@@ -739,7 +885,9 @@ const Dashboard = {
           </button>`;
         })
         .join("") +
-      (rows.length > 5 ? `<p class="ft-cat-more">+ ${rows.length - 5} kategori lain · ketuk kategori untuk melihat transaksinya</p>` : `<p class="ft-cat-more">Ketuk kategori untuk melihat transaksinya</p>`);
+      (rows.length > 5
+        ? `<p class="ft-cat-more">+ ${rows.length - 5} kategori lain · ketuk kategori untuk melihat transaksinya</p>`
+        : `<p class="ft-cat-more">Ketuk kategori untuk melihat transaksinya</p>`);
   },
 
   /* ---------- tren (line) ---------- */
@@ -759,9 +907,12 @@ const Dashboard = {
       const a = agg[t.tanggal.slice(0, 7)];
       if (a) a[t.jenis === "pemasukan" ? "inc" : "exp"] += Number(t.nominal);
     }
-    const ci = H.css("--chart-in"), co = H.css("--chart-out");
+    const ci = H.css("--chart-in"),
+      co = H.css("--chart-out");
     const partial = end === H.curMonth(); // bulan berjalan belum lengkap
-    const dash = { borderDash: (c) => (partial && c.p1DataIndex === 5 ? [5, 5] : undefined) };
+    const dash = {
+      borderDash: (c) => (partial && c.p1DataIndex === 5 ? [5, 5] : undefined),
+    };
     const ds = (label, key, c) => ({
       label,
       data: months.map((m) => agg[m][key]),
@@ -780,7 +931,10 @@ const Dashboard = {
     let empty = box.querySelector(".ft-empty");
     const none = months.every((m) => !agg[m].inc && !agg[m].exp);
     if (none && !empty) {
-      box.insertAdjacentHTML("beforeend", H.empty("chart-line", "Tren muncul setelah ada transaksi"));
+      box.insertAdjacentHTML(
+        "beforeend",
+        H.empty("chart-line", "Tren muncul setelah ada transaksi"),
+      );
       empty = box.querySelector(".ft-empty");
     }
     if (empty) empty.hidden = !none;
@@ -807,14 +961,20 @@ const Dashboard = {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              title: (c) => H.month(months[c[0].dataIndex]) + (partial && c[0].dataIndex === 5 ? " (berjalan)" : ""),
+              title: (c) =>
+                H.month(months[c[0].dataIndex]) +
+                (partial && c[0].dataIndex === 5 ? " (berjalan)" : ""),
               label: (c) => ` ${c.dataset.label}: ${H.fmt(c.raw)}`,
             },
           },
         },
         scales: {
           x: { grid: { display: false }, border: { display: false } },
-          y: { beginAtZero: true, border: { display: false }, ticks: { callback: H.tickFmt, maxTicksLimit: 4 } },
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            ticks: { callback: H.tickFmt, maxTicksLimit: 4 },
+          },
         },
       },
     });
@@ -823,17 +983,31 @@ const Dashboard = {
   /* ---------- detail ---------- */
   _renderRecent(full) {
     const el = $("dash-recent-list");
-    const recent = [...full.list].sort((a, b) => (a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : 0)).slice(0, 5);
+    const recent = [...full.list]
+      .sort((a, b) =>
+        a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : 0,
+      )
+      .slice(0, 5);
     el.innerHTML = recent.length
       ? recent.map((t) => H.trxItem(t, H.dayLabel(t.tanggal))).join("")
-      : H.empty("receipt", "Belum ada transaksi", false, `<button class="ft-btn ft-btn-primary ft-btn-sm" data-action="add-trx"><i class="fas fa-plus"></i> Catat sekarang</button>`);
+      : H.empty(
+          "receipt",
+          "Belum ada transaksi",
+          false,
+          `<button class="ft-btn ft-btn-primary ft-btn-sm" data-action="add-trx"><i class="fas fa-plus"></i> Catat sekarang</button>`,
+        );
   },
 
   _renderBudget(P, trx) {
     const el = $("dash-budget-list");
     const list = Storage.getBudget().filter((b) => b.bulan === P.m);
     if (!list.length) {
-      el.innerHTML = H.empty("wallet", "Belum ada anggaran di periode ini.", false, `<button class="ft-btn ft-btn-outline ft-btn-sm" data-action="add-budget"><i class="fas fa-plus"></i> Buat anggaran</button>`);
+      el.innerHTML = H.empty(
+        "wallet",
+        "Belum ada anggaran di periode ini.",
+        false,
+        `<button class="ft-btn ft-btn-outline ft-btn-sm" data-action="add-budget"><i class="fas fa-plus"></i> Buat anggaran</button>`,
+      );
       return;
     }
     const rows = list
@@ -848,14 +1022,19 @@ const Dashboard = {
           const k = H.kat(b.kat_id);
           const p = (used / b.limit) * 100;
           const fast = timePct !== null && p < 100 && p > timePct + 10;
-          const info = p >= 100 ? "lebih " + H.fmtShort(used - b.limit) : "sisa " + H.fmtShort(b.limit - used);
+          const info =
+            p >= 100
+              ? "lebih " + H.fmtShort(used - b.limit)
+              : "sisa " + H.fmtShort(b.limit - used);
           return `<div class="ft-budget-mini">
           <div class="ft-budget-mini-row">${H.katIcon(k, 28)}<span class="ft-budget-name">${k ? H.esc(k.nama) : "-"}</span>
           <small${fast ? ' class="fast"' : ""}><strong>${Math.round(p)}%</strong> · ${fast ? "terlalu cepat" : info}</small></div>
           <div class="ft-pace${fast ? " fast" : ""}">${H.progress(used, b.limit)}${timePct !== null ? `<i style="left:${timePct}%"></i>` : ""}</div></div>`;
         })
         .join("") +
-      (timePct !== null ? `<p class="ft-cat-more"><span class="ft-pace-key"></span>Garis = hari ke-${P.days} dari ${P.dim}</p>` : "");
+      (timePct !== null
+        ? `<p class="ft-cat-more"><span class="ft-pace-key"></span>Garis = hari ke-${P.days} dari ${P.dim}</p>`
+        : "");
   },
 
   // drill-down: buka halaman Transaksi dengan filter yang sama
@@ -864,7 +1043,12 @@ const Dashboard = {
   },
 
   init() {
-    this.nav = MonthNav.mount($("dashMonthNav"), H.curMonth(), () => this.render(), { max: H.curMonth });
+    this.nav = MonthNav.mount(
+      $("dashMonthNav"),
+      H.curMonth(),
+      () => this.render(),
+      { max: H.curMonth },
+    );
     $("dash-cat").addEventListener("click", (e) => {
       const r = e.target.closest("[data-drill]");
       if (r) this.drill(r.dataset.drill);
@@ -872,7 +1056,8 @@ const Dashboard = {
     $("dashInsight").addEventListener("click", (e) => {
       const b = e.target.closest("[data-insight]");
       if (!b) return;
-      const a = b.dataset.insight, arg = b.dataset.arg;
+      const a = b.dataset.insight,
+        arg = b.dataset.arg;
       if (a === "drill") this.drill(arg);
       else if (a === "go") App.go(arg);
       else if (a === "add-trx") Transaksi.openNew();
@@ -894,11 +1079,14 @@ const Pengaturan = {
     $("settingMataUang").value = s.mata_uang || "IDR";
     $("settingTema")
       .querySelectorAll("[data-tema]")
-      .forEach((b) => b.classList.toggle("active", b.dataset.tema === (s.tema || "auto")));
+      .forEach((b) =>
+        b.classList.toggle("active", b.dataset.tema === (s.tema || "auto")),
+      );
     const last = Storage.getLastBackup();
     const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
     const info = $("backupInfo");
-    info.className = "ft-backup-info" + (days === null || days >= 30 ? " warn" : " ok");
+    info.className =
+      "ft-backup-info" + (days === null || days >= 30 ? " warn" : " ok");
     info.innerHTML =
       days === null
         ? `<strong>Belum pernah backup</strong><span>Data hanya tersimpan di browser perangkat ini. Jika data browser dihapus atau perangkat hilang/rusak, data ikut hilang.</span>`
@@ -909,13 +1097,21 @@ const Pengaturan = {
       [Storage.getGoals().length, "tujuan"],
       [Storage.getKat().length, "kategori"],
     ];
-    $("dataStats").innerHTML = st.map(([n, l]) => `<span><b>${H.numFmt(n)}</b>${l}</span>`).join("");
+    $("dataStats").innerHTML = st
+      .map(([n, l]) => `<span><b>${H.numFmt(n)}</b>${l}</span>`)
+      .join("");
     $("appVersion").textContent = `FinTrack ${Storage.APP_VER}`;
   },
 
   exportData() {
-    const blob = new Blob([JSON.stringify(Storage.exportAll(), null, 2)], { type: "application/json" });
-    App.saveFile(blob, `fintrack-backup-${H.today()}.json`, "Backup FinTrack").then((ok) => {
+    const blob = new Blob([JSON.stringify(Storage.exportAll(), null, 2)], {
+      type: "application/json",
+    });
+    App.saveFile(
+      blob,
+      `fintrack-backup-${H.today()}.json`,
+      "Backup FinTrack",
+    ).then((ok) => {
       if (!ok) return;
       Storage.markBackup();
       H.toast("Backup berhasil dibuat");
@@ -924,7 +1120,8 @@ const Pengaturan = {
   },
 
   importData(file) {
-    if (file.size > 5 * 1024 * 1024) return H.toast("File terlalu besar (maksimal 5 MB)", "error");
+    if (file.size > 5 * 1024 * 1024)
+      return H.toast("File terlalu besar (maksimal 5 MB)", "error");
     const r = new FileReader();
     r.onerror = () => H.toast("File tidak bisa dibaca", "error");
     r.onload = (e) => {
@@ -936,11 +1133,18 @@ const Pengaturan = {
       }
       const res = Storage.parseImport(raw);
       if (!res.ok) return H.toast(res.err, "error");
-      const label = { trx: "transaksi", budget: "anggaran", goals: "tujuan", kat: "kategori" };
+      const label = {
+        trx: "transaksi",
+        budget: "anggaran",
+        goals: "tujuan",
+        kat: "kategori",
+      };
       const ringkas = Object.entries(res.counts)
         .map(([k, n]) => `${n} ${label[k]}`)
         .join(", ");
-      const lewat = res.skipped ? ` ${res.skipped} data tidak valid dilewati.` : "";
+      const lewat = res.skipped
+        ? ` ${res.skipped} data tidak valid dilewati.`
+        : "";
       H.confirm(
         "Pulihkan data?",
         `Data saat ini akan diganti dengan: ${ringkas}.${lewat}`,
@@ -959,7 +1163,10 @@ const Pengaturan = {
 
   init() {
     $("settingMataUang").addEventListener("change", (e) => {
-      Storage.saveSettings({ ...Storage.getSettings(), mata_uang: e.target.value });
+      Storage.saveSettings({
+        ...Storage.getSettings(),
+        mata_uang: e.target.value,
+      });
       App.applyCurrency();
       H.toast("Mata uang diganti ke " + e.target.value);
     });
@@ -1043,7 +1250,9 @@ const App = {
     if (page === "dashboard") this._fromRoot = false;
     if (page === this.current) return;
     this.current = page;
-    document.querySelectorAll(".ft-page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
+    document
+      .querySelectorAll(".ft-page")
+      .forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
     document.querySelectorAll("[data-page]").forEach((a) => {
       const on = a.dataset.page === page;
       a.classList.toggle("active", on);
@@ -1051,10 +1260,18 @@ const App = {
       else a.removeAttribute("aria-current");
     });
     // tombol "Lainnya" ikut aktif untuk halaman di dalam menunya
-    document.querySelectorAll("[data-page-group]").forEach((b) => b.classList.toggle("active", b.dataset.pageGroup.split(" ").includes(page)));
+    document
+      .querySelectorAll("[data-page-group]")
+      .forEach((b) =>
+        b.classList.toggle(
+          "active",
+          b.dataset.pageGroup.split(" ").includes(page),
+        ),
+      );
     $("pageTitle").textContent = this.pages[page];
     document.documentElement.classList.toggle("ft-home", page === "dashboard");
-    document.title = page === "dashboard" ? "FinTrack" : `${this.pages[page]} · FinTrack`;
+    document.title =
+      page === "dashboard" ? "FinTrack" : `${this.pages[page]} · FinTrack`;
     window.scrollTo(0, 0);
     this.renderers[page]?.();
   },
@@ -1068,8 +1285,12 @@ const App = {
     document.documentElement.classList.add("ft-authed");
     $("loginPage").hidden = true;
     $("appPage").hidden = false;
-    document.querySelectorAll("[data-user-name]").forEach((e) => (e.textContent = user.nama || "Pengguna"));
-    document.querySelectorAll("[data-user-email]").forEach((e) => (e.textContent = user.email || ""));
+    document
+      .querySelectorAll("[data-user-name]")
+      .forEach((e) => (e.textContent = user.nama || "Pengguna"));
+    document
+      .querySelectorAll("[data-user-email]")
+      .forEach((e) => (e.textContent = user.email || ""));
     if (user.avatar)
       document.querySelectorAll("[data-user-avatar]").forEach((img) => {
         img.onerror = () => {
@@ -1085,7 +1306,13 @@ const App = {
     const qs = new URLSearchParams(location.search);
     if (qs.has("add")) {
       history.replaceState(null, "", location.pathname + location.hash);
-      setTimeout(() => Transaksi.openNew(qs.get("add") === "in" ? "pemasukan" : "pengeluaran"), 150);
+      setTimeout(
+        () =>
+          Transaksi.openNew(
+            qs.get("add") === "in" ? "pemasukan" : "pengeluaran",
+          ),
+        150,
+      );
     }
   },
 
@@ -1116,7 +1343,9 @@ const App = {
   },
 
   applyCurrency() {
-    document.querySelectorAll("[data-cur-sym]").forEach((e) => (e.textContent = H.sym()));
+    document
+      .querySelectorAll("[data-cur-sym]")
+      .forEach((e) => (e.textContent = H.sym()));
     this.refresh();
   },
 
@@ -1129,10 +1358,19 @@ const App = {
     const t = this.resolvedTheme();
     document.documentElement.setAttribute("data-theme", t);
     $("metaTheme").content = t === "dark" ? "#0f1217" : "#f6f7f9";
-    document.querySelectorAll("[data-theme-icon]").forEach((i) => (i.className = t === "dark" ? "fas fa-sun" : "fas fa-moon"));
-    document.querySelectorAll("[data-theme-label]").forEach((s) => (s.textContent = t === "dark" ? "Mode terang" : "Mode gelap"));
+    document
+      .querySelectorAll("[data-theme-icon]")
+      .forEach(
+        (i) => (i.className = t === "dark" ? "fas fa-sun" : "fas fa-moon"),
+      );
+    document
+      .querySelectorAll("[data-theme-label]")
+      .forEach(
+        (s) => (s.textContent = t === "dark" ? "Mode terang" : "Mode gelap"),
+      );
     H.chartTheme();
-    if (this.current === "dashboard" || this.current === "laporan") this.refresh();
+    if (this.current === "dashboard" || this.current === "laporan")
+      this.refresh();
   },
   setTheme(tema) {
     Storage.saveSettings({ ...Storage.getSettings(), tema });
@@ -1154,7 +1392,10 @@ const App = {
         if (e.name === "AbortError") return false;
       }
     }
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+    const a = Object.assign(document.createElement("a"), {
+      href: URL.createObjectURL(blob),
+      download: name,
+    });
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1173,15 +1414,22 @@ const App = {
   /* ---------- PWA ---------- */
   initPWA() {
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register("sw.js").then((reg) => {
-        reg.addEventListener("updatefound", () => {
-          const w = reg.installing;
-          w?.addEventListener("statechange", () => {
-            if (w.state === "installed" && navigator.serviceWorker.controller)
-              H.toast("Versi baru tersedia", "info", { action: "Muat ulang", onAction: () => location.reload(), duration: 10000 });
+      navigator.serviceWorker
+        .register("sw.js")
+        .then((reg) => {
+          reg.addEventListener("updatefound", () => {
+            const w = reg.installing;
+            w?.addEventListener("statechange", () => {
+              if (w.state === "installed" && navigator.serviceWorker.controller)
+                H.toast("Versi baru tersedia", "info", {
+                  action: "Muat ulang",
+                  onAction: () => location.reload(),
+                  duration: 10000,
+                });
+            });
           });
-        });
-      }).catch(() => {});
+        })
+        .catch(() => {});
     }
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1234,7 +1482,10 @@ const App = {
       const inMenu = Sheet.isOpen("sheetMenu") && act.closest("#sheetMenu");
       const run = {
         "add-trx": () => Transaksi.openNew(),
-        "add-budget": () => (this.current === "anggaran" ? Budget.openNew() : (this.go("anggaran"), Budget.openNew())),
+        "add-budget": () =>
+          this.current === "anggaran"
+            ? Budget.openNew()
+            : (this.go("anggaran"), Budget.openNew()),
         "add-goal": () => Goals.openNew(),
         "add-kat": () => Kategori.openNew(Kategori.tab),
         menu: () => Sheet.open("sheetMenu"),
@@ -1261,24 +1512,36 @@ const App = {
 
     // bayangan topbar saat konten digulir
     const tb = document.querySelector(".ft-topbar");
-    window.addEventListener("scroll", () => tb.classList.toggle("scrolled", scrollY > 4), { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => tb.classList.toggle("scrolled", scrollY > 4),
+      { passive: true },
+    );
 
     // hari & tanggal di header, ikut berganti saat lewat tengah malam
     const setDate = () => {
       const d = new Date();
       const el = $("todayDate");
       el.dateTime = H.today();
-      el.querySelector("span").textContent = d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      el.querySelector("span").textContent = d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
     };
     setDate();
     const tick = () => {
       const n = new Date();
-      setTimeout(() => {
-        setDate();
-        lastDay = H.today();
-        if (Storage.getUser()) this.refresh();
-        tick();
-      }, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2) - n);
+      setTimeout(
+        () => {
+          setDate();
+          lastDay = H.today();
+          if (Storage.getUser()) this.refresh();
+          tick();
+        },
+        new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2) - n,
+      );
     };
     tick();
 

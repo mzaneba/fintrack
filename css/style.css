@@ -1538,6 +1538,11 @@ input[type="month"].ft-input {
 .ft-summary-foot strong {
   margin: 0;
 }
+.ft-summary .ft-summary-foot > span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
 .ft-summary span {
   display: flex;
   align-items: center;
@@ -2600,19 +2605,19 @@ input[type="month"].ft-input {
 /* ---------- menu (sheet) ---------- */
 .ft-menu-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
   margin-bottom: 12px;
 }
 .ft-menu-grid a {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 14px 4px;
+  gap: 7px;
+  padding: 14px 2px;
   border-radius: var(--r-md);
   background: var(--surface-2);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 .ft-menu-grid a i {
@@ -3494,4 +3499,363 @@ html.ft-lock .ft-toast-container {
   background: transparent;
   border: 3px solid #fff;
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45), 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* Non Tunai: 3 kartu KPI, kartu terakhir selebar baris */
+.ft-kpis-3 .ft-kpi:last-child {
+  grid-column: 1 / -1;
+}
+.ft-hero-today-row {
+  margin-top: 8px;
+}
+.ft-hero-today-row:empty {
+  display: none;
+}
+
+/* =========================================================
+   Non Tunai — tampilan dibedakan dari halaman tunai:
+   aksen biru-indigo, kartu saldo bergaya kartu bank,
+   ringkasan berbentuk daftar, dan tab bergaris bawah.
+   ========================================================= */
+#page-nontunai,
+#sheetNt {
+  --primary: #3b5bdb;
+  --primary-dark: #2f4bc0;
+  --primary-soft: #eaeefd;
+  --hero-bg: linear-gradient(135deg, #2a3fb0 0%, #3b5bdb 55%, #5b7cf7 100%);
+  --hero-glow: rgba(255, 255, 255, 0.16);
+}
+[data-theme="dark"] #page-nontunai,
+[data-theme="dark"] #sheetNt {
+  --primary: #8ea2ff;
+  --primary-dark: #a6b5ff;
+  --primary-soft: rgba(142, 162, 255, 0.14);
+  --hero-bg: linear-gradient(135deg, #1b2760 0%, #2a3d9e 60%, #3a52c4 100%);
+  --hero-glow: rgba(255, 255, 255, 0.1);
+}
+/* kartu saldo: dekorasi lingkaran + garis chip kartu */
+#page-nontunai .ft-hero {
+  border-radius: 20px;
+  padding: 20px 20px 16px;
+  box-shadow: 0 10px 24px -12px rgba(42, 63, 176, 0.55);
+}
+#page-nontunai .ft-hero::before,
+#page-nontunai .ft-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+#page-nontunai .ft-hero::before {
+  width: 190px;
+  height: 190px;
+  right: -60px;
+  top: -80px;
+}
+#page-nontunai .ft-hero::after {
+  width: 130px;
+  height: 130px;
+  right: 30px;
+  top: -70px;
+}
+#page-nontunai .ft-hero-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+#page-nontunai .ft-hero-value {
+  font-size: 32px;
+  margin: 6px 0 14px;
+}
+/* ringkasan: satu panel berisi baris label → nilai */
+#page-nontunai .ft-kpis-3 {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+#page-nontunai .ft-kpis-3 .ft-kpi {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label value" "label delta";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 13px 16px;
+}
+#page-nontunai .ft-kpis-3 .ft-kpi + .ft-kpi {
+  border-top: 1px solid var(--border-soft);
+}
+#page-nontunai .ft-kpis-3 .ft-kpi-label {
+  grid-area: label;
+  font-size: 13.5px;
+}
+#page-nontunai .ft-kpis-3 .ft-kpi-value {
+  grid-area: value;
+  justify-self: end;
+  font-size: 17px;
+}
+#page-nontunai .ft-kpis-3 .ft-delta {
+  grid-area: delta;
+  justify-self: end;
+}
+#page-nontunai .ft-kpis-3 .ft-delta:empty {
+  display: none;
+}
+/* tab Riwayat / Laporan bergaris bawah */
+#page-nontunai #ntView {
+  display: flex;
+  background: none;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  margin: 4px 0 14px;
+}
+#page-nontunai #ntView button {
+  flex: 1;
+  min-height: 44px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+#page-nontunai #ntView button.active {
+  background: none;
+  box-shadow: none;
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* tombol Tambah di bawah kartu saldo */
+#page-nontunai .ft-nt-add {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* Tambah: di pojok kanan toolbar untuk desktop, di bawah kartu saldo untuk layar kecil */
+#page-nontunai .ft-nt-add-desk {
+  display: none;
+}
+@media (min-width: 992px) {
+  #page-nontunai .ft-nt-add-desk {
+    display: inline-flex;
+  }
+  #page-nontunai .ft-nt-add {
+    display: none;
+  }
+}
+
+/* legenda grafik tren Non Tunai: titik kecil, rata kanan */
+.ft-nt-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.ft-nt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ft-nt-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--income);
+}
+.ft-nt-legend i.out {
+  background: var(--expense);
+}
+
+/* baris saldo di form tambah/edit */
+.ft-saldo-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 12px 0 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.ft-saldo-line strong {
+  font-family: var(--font-d);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+.ft-saldo-line strong.neg {
+  color: var(--expense);
+}
+
+/* =========================================================
+   Form Non Tunai — dibedakan dari form transaksi biasa
+   ========================================================= */
+#sheetNt .ft-sheet-title {
+  position: relative;
+  padding-left: 12px;
+}
+#sheetNt .ft-sheet-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+/* jenis: tab bergaris bawah */
+#sheetNt #ntTypeSeg {
+  display: flex;
+  background: none;
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+}
+#sheetNt #ntTypeSeg button {
+  flex: 1;
+  min-height: 46px;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+#sheetNt #ntTypeSeg button.active {
+  background: none;
+  box-shadow: none;
+  border-bottom-color: currentColor;
+}
+#sheetNt #ntTypeSeg button.active[data-type="pengeluaran"] {
+  color: var(--expense);
+}
+#sheetNt #ntTypeSeg button.active[data-type="pemasukan"] {
+  color: var(--income);
+}
+/* saldo: kartu biru kecil */
+#sheetNt .ft-saldo-line {
+  margin: 14px 0 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--hero-bg);
+  color: rgba(255, 255, 255, 0.82);
+}
+#sheetNt .ft-saldo-line strong,
+#sheetNt .ft-saldo-line strong.neg {
+  color: #fff;
+}
+#sheetNt .ft-saldo-line strong.neg {
+  color: #ffb3b3;
+}
+/* nominal: kotak di tengah */
+#sheetNt .ft-amount {
+  justify-content: center;
+  align-items: baseline;
+  padding: 16px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+#sheetNt .ft-amount:focus-within,
+#sheetNt .ft-amount.is-expense:focus-within,
+#sheetNt .ft-amount.is-income:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+#sheetNt .ft-amount-input {
+  flex: 0 1 auto;
+  width: auto;
+  field-sizing: content;
+  min-width: 2ch;
+  max-width: 100%;
+  text-align: center;
+  font-size: 34px;
+}
+#sheetNt .ft-amount-cur {
+  font-size: 18px;
+}
+/* tombol cepat: sama lebar */
+#sheetNt .ft-quick {
+  gap: 6px;
+}
+#sheetNt .ft-quick button {
+  flex: 1;
+  border-radius: 10px;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+/* kategori: satu baris yang bisa digeser */
+#sheetNt .ft-katpick {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin: 0 -2px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+#sheetNt .ft-katpick::-webkit-scrollbar {
+  display: none;
+}
+#sheetNt .ft-katpick .ft-katopt {
+  flex: 0 0 82px;
+  scroll-snap-align: start;
+}
+
+/* Non Tunai — kartu saldo: tata letak lebih lega, latar tetap seperti semula */
+#page-nontunai .ft-hero {
+  padding: 22px 22px 18px;
+}
+#page-nontunai .ft-hero-value {
+  font-size: 34px;
+  margin: 8px 0 16px;
+}
+#page-nontunai .ft-hero-today-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+}
+
+/* saldo di form transaksi biasa: kartu hijau */
+#sheetTrx .ft-saldo-line {
+  background: linear-gradient(135deg, #17874b 0%, #1f9a55 55%, #34b36c 100%);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 12px 16px;
+  border-radius: 14px;
+  margin: 14px 0 12px;
+}
+[data-theme="dark"] #sheetTrx .ft-saldo-line {
+  background: linear-gradient(135deg, #15472f 0%, #1d6b43 60%, #268555 100%);
+}
+#sheetTrx .ft-saldo-line strong {
+  color: #fff;
+}
+#sheetTrx .ft-saldo-line strong.neg {
+  color: #ffc9c9;
 }

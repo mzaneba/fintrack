@@ -1,6 +1,6 @@
 /* Service worker FinTrack: aplikasi tetap bisa dibuka tanpa internet.
    Naikkan VERSION setiap kali ada file yang diubah agar HP mengambil versi baru. */
-const VERSION = "ft-v2.10.3";
+const VERSION = "ft-v2.15.3";
 const ASSETS = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "css/fonts.css",
   "js/storage.js",
   "js/modules.js",
+  "js/nontunai.js",
   "js/app.js",
   "js/chart.min.js",
   "js/jspdf.umd.min.js",
@@ -33,11 +34,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)),
-        ),
-      )
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

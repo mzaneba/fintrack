@@ -2,6 +2,7 @@ const Storage = (() => {
   const K = {
     USER: "ft_user",
     TRX: "ft_trx",
+    NT: "ft_nt_trx",
     BUDGET: "ft_budget",
     GOALS: "ft_goals",
     KAT: "ft_kat",
@@ -114,6 +115,28 @@ const Storage = (() => {
       getTrx().filter((t) => t.id !== id),
     );
 
+  // transaksi non tunai (data terpisah dari tunai)
+  const getNt = () => get(K.NT) || [];
+  const addNt = (d) => {
+    const l = getNt();
+    d.id = uid();
+    l.unshift(d);
+    set(K.NT, l);
+    return d;
+  };
+  const updateNt = (id, d) => {
+    const l = getNt();
+    const i = l.findIndex((t) => t.id === id);
+    if (i < 0) return false;
+    l[i] = { ...l[i], ...d };
+    return set(K.NT, l);
+  };
+  const deleteNt = (id) =>
+    set(
+      K.NT,
+      getNt().filter((t) => t.id !== id),
+    );
+
   // kembalikan item yang baru dihapus (fitur "Urungkan")
   const restore = (key, item, idx) => {
     const l = (get(key) || []).filter((x) => x.id !== item.id);
@@ -121,6 +144,7 @@ const Storage = (() => {
     return set(key, l);
   };
   const restoreTrx = (item, idx) => restore(K.TRX, item, idx);
+  const restoreNt = (item, idx) => restore(K.NT, item, idx);
   const restoreBudget = (item, idx) => restore(K.BUDGET, item, idx);
   const restoreGoal = (item, idx) => restore(K.GOALS, item, idx);
 
@@ -393,8 +417,10 @@ const Storage = (() => {
       };
     },
   };
+  CLEANERS.ft_nt_trx = CLEANERS.ft_trx;
   const COUNT_KEY = {
     ft_trx: "trx",
+    ft_nt_trx: "nt",
     ft_budget: "budget",
     ft_goals: "goals",
     ft_kat: "kat",
@@ -451,6 +477,7 @@ const Storage = (() => {
   // export import reset
   const exportAll = () => ({
     ft_trx: getTrx(),
+    ft_nt_trx: getNt(),
     ft_budget: getBudget(),
     ft_goals: getGoals(),
     ft_kat: getKat(),
@@ -463,6 +490,7 @@ const Storage = (() => {
   const importAll = (d) => {
     const map = {
       ft_trx: K.TRX,
+      ft_nt_trx: K.NT,
       ft_budget: K.BUDGET,
       ft_goals: K.GOALS,
       ft_kat: K.KAT,
@@ -475,7 +503,7 @@ const Storage = (() => {
   };
   // reset data keuangan; akun login & preferensi tampilan tetap dipertahankan
   const resetAll = () => {
-    [K.TRX, K.BUDGET, K.GOALS, K.KAT, K.BACKUP].forEach(del);
+    [K.TRX, K.NT, K.BUDGET, K.GOALS, K.KAT, K.BACKUP].forEach(del);
     set(K.KAT, defaultKat.map((k) => ({ ...k })));
     set(K.VER, SCHEMA);
   };
@@ -508,6 +536,11 @@ const Storage = (() => {
     APP_VER,
     normalizeIcon,
     restoreTrx,
+    restoreNt,
+    getNt,
+    addNt,
+    updateNt,
+    deleteNt,
     restoreBudget,
     restoreGoal,
     getLastBackup,
